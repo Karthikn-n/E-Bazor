@@ -64,6 +64,7 @@ Future<void> initApp() async {
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
   ]).timeout(const Duration(seconds: 5));
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,

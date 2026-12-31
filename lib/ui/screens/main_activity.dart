@@ -331,9 +331,9 @@ class MainActivityState extends State<MainActivity>
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
       value: UiUtils.getSystemUiOverlayStyle(
-          context: context, statusBarColor: context.color.secondaryColor),
+          context: context, statusBarColor: Colors.transparent),
       child: PopScope(
         canPop: isBack,
         onPopInvokedWithResult: (didPop, result) {

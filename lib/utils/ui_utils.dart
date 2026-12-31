@@ -257,15 +257,13 @@ class UiUtils {
       {required BuildContext context, Color? statusBarColor}) {
     final bool isDark =
         context.read<AppThemeCubit>().state.appTheme == AppTheme.dark;
-    final Color effectiveStatusBarColor =
-        statusBarColor ?? context.color.secondaryColor;
 
     return SystemUiOverlayStyle(
         systemNavigationBarDividerColor: Colors.transparent,
-        systemNavigationBarColor: context.color.secondaryColor,
+        systemNavigationBarColor: Colors.transparent,
         systemNavigationBarIconBrightness:
             isDark ? Brightness.light : Brightness.dark,
-        statusBarColor: effectiveStatusBarColor,
+        statusBarColor: Colors.transparent,
         statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
         statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark);
   }
