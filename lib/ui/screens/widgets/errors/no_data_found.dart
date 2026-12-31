@@ -9,10 +9,17 @@ class NoDataFound extends StatelessWidget {
   final double? height;
   final String? mainMessage;
   final String? subMessage;
+  final String? actionLabel;
   final VoidCallback? onTap;
 
-  const NoDataFound(
-      {super.key, this.onTap, this.height, this.mainMessage, this.subMessage});
+  const NoDataFound({
+    super.key,
+    this.onTap,
+    this.height,
+    this.mainMessage,
+    this.subMessage,
+    this.actionLabel,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -44,13 +51,23 @@ class NoDataFound extends StatelessWidget {
                     : subMessage!)
                 .size(context.font.larger)
                 .centerAlign(),
-            // Text(UiUtils.getTranslatedLabel(context, "nodatafound")),
-            // TextButton(
-            //     onPressed: onTap,
-            //     style: ButtonStyle(
-            //         overlayColor: MaterialStateItem.all(
-            //             context.color.teritoryColor.withValues(alpha: 0.2))),
-            //     child: const Text("Retry").color(context.color.teritoryColor))
+            if (onTap != null) ...[
+              const SizedBox(height: 18),
+              OutlinedButton.icon(
+                onPressed: onTap,
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+                label: Text(actionLabel ?? "Retry"),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: context.color.territoryColor,
+                  side: BorderSide(color: context.color.territoryColor),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                ),
+              ),
+            ],
           ],
         ),
       ),

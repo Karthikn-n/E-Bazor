@@ -2,6 +2,7 @@ import 'dart:developer';
 import 'package:Ebozor/ui/theme/theme.dart';
 import 'package:Ebozor/utils/ApiService/api.dart';
 import 'package:Ebozor/utils/LocalStoreage/hive_utils.dart';
+import 'package:Ebozor/utils/constant.dart';
 import 'package:Ebozor/utils/extensions/extensions.dart';
 import 'package:Ebozor/utils/helper_utils.dart';
 import 'package:Ebozor/utils/ui_utils.dart';
@@ -287,7 +288,7 @@ class _CarFinanceCalculatorState extends State<CarFinanceCalculator> {
                                     fontSize: 12.5,
                                     color: context.color.textLightColor)),
                             Text(
-                                "AED ${_formatter.format(_monthlyPayment.round())}",
+                                "${Constant.currencySymbol.trim().isNotEmpty ? Constant.currencySymbol.trim() : 'TJS'} ${_formatter.format(_monthlyPayment.round())}",
                                 style: const TextStyle(
                                     fontSize: 13, fontWeight: FontWeight.bold)),
                           ],
@@ -446,7 +447,7 @@ class _CarFinanceCalculatorState extends State<CarFinanceCalculator> {
           ),
           const SizedBox(height: 4),
           Text(
-            "AED ${_formatter.format(_monthlyPayment.round())}",
+            "${Constant.currencySymbol.trim().isNotEmpty ? Constant.currencySymbol.trim() : 'TJS'} ${_formatter.format(_monthlyPayment.round())}",
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.w800,
@@ -471,7 +472,7 @@ class _CarFinanceCalculatorState extends State<CarFinanceCalculator> {
                 ),
               ),
               Text(
-                "AED ${_formatter.format(_totalLoanAmount.round())}",
+                "${Constant.currencySymbol.trim().isNotEmpty ? Constant.currencySymbol.trim() : 'TJS'} ${_formatter.format(_totalLoanAmount.round())}",
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -492,7 +493,7 @@ class _CarFinanceCalculatorState extends State<CarFinanceCalculator> {
                 ),
               ),
               Text(
-                "AED ${_formatter.format(_totalInterest.round())}",
+                "${Constant.currencySymbol.trim().isNotEmpty ? Constant.currencySymbol.trim() : 'TJS'} ${_formatter.format(_totalInterest.round())}",
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -587,7 +588,7 @@ class _CarFinanceCalculatorState extends State<CarFinanceCalculator> {
             ),
             _editableNumberField(
               controller: _priceController,
-              prefix: 'AED ',
+              prefix: '${Constant.currencySymbol.trim().isNotEmpty ? Constant.currencySymbol.trim() : 'TJS'} ',
               onChanged: _updatePrice,
               onCommit: _commitPrice,
               width: 150,
@@ -653,7 +654,7 @@ class _CarFinanceCalculatorState extends State<CarFinanceCalculator> {
               ),
             ),
             Text(
-              "AED ${_formatter.format(_downPaymentAmount.round())}",
+              "${Constant.currencySymbol.trim().isNotEmpty ? Constant.currencySymbol.trim() : 'TJS'} ${_formatter.format(_downPaymentAmount.round())}",
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,

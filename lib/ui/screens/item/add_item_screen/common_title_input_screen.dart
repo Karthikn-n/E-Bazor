@@ -51,9 +51,9 @@ class _CommonTitleInputScreenState extends CloudState<CommonTitleInputScreen> {
   String _getHintText() {
     final slug = widget.rootCategory.slug?.toLowerCase() ?? '';
     if (slug.contains('rent')) {
-      return "e.g. Studio apt. available for monthly rental in Dubai Marina";
+      return "e.g. Studio apt. available for monthly rental in Dushanbe";
     } else if (slug.contains('sale')) {
-      return "e.g. Luxury 3BR Villa with pool in Palm Jumeirah";
+      return "e.g. Modern 3-room apartment in Central Dushanbe";
     } else if (slug.contains('classif')) {
       return "e.g. iPhone 15 Pro Max 256GB Brand New in Box";
     }

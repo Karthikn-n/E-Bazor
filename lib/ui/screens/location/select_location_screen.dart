@@ -255,7 +255,7 @@ class _SelectLocationScreenState extends State<SelectLocationScreen> {
     try {
       final results = await LocationSearchHelper.search(
         trimmed,
-        defaultCountry: HiveUtils.getCountryName() ?? 'United Arab Emirates',
+        defaultCountry: HiveUtils.getCountryName() ?? 'Tajikistan',
       );
 
       if (mounted) {

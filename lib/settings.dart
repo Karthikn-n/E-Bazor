@@ -72,7 +72,7 @@ it will call API in background without showing the process and when data availab
   static const int otpTimeOutSecond = 60 * 2;
 
   ///This code will show on login screen [Note: don't add  + symbol]
-  static const String defaultCountryCode = "971";
+  static const String defaultCountryCode = "992";
   static const bool disableCountrySelection = false;
 
   ///Lottie animation
@@ -176,7 +176,7 @@ it will call API in background without showing the process and when data availab
         PaymentGateway(
           name: "Stripe",
           key: stripePublishableKey,
-          currency: stripeCurrency.isNotEmpty ? stripeCurrency : "AED",
+          currency: stripeCurrency.isNotEmpty ? stripeCurrency : "TJS",
           status: 1,
           type: "stripe",
         ),

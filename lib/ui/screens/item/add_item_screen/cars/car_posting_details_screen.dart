@@ -68,15 +68,15 @@ class _CarPostingDetailsScreenState extends State<CarPostingDetailsScreen> {
           ? initialPrice.toInt().toString()
           : initialPrice.toString();
     } else {
-      _priceController.text = "185000";
+      _priceController.text = "";
     }
 
     final makeName = widget.specsData.make.name;
     final modelName = widget.specsData.model.name;
-    final year = widget.specsData.year ?? '2022';
-    _titleController.text = "$makeName $modelName • $year";
-    _descriptionController.text =
-        "Excellent condition $makeName $modelName. Full service history. Single owner. Well maintained and ready for a new owner.";
+    final year = widget.specsData.year?.trim() ?? '';
+    _titleController.text =
+        year.isNotEmpty ? "$makeName $modelName • $year" : "$makeName $modelName";
+    _descriptionController.text = "";
 
     final item = widget.specsData.item;
     if (item != null) {
@@ -153,29 +153,36 @@ class _CarPostingDetailsScreenState extends State<CarPostingDetailsScreen> {
   void _generateAiTitleAndDescription() {
     final make = widget.specsData.make.name;
     final model = widget.specsData.model.name;
-    final year = widget.specsData.year ?? '2022';
-    final mileage = widget.specsData.mileage ?? '48,000 km';
-    final bodyType = widget.specsData.bodyType ?? 'SUV';
-    final fuel = widget.specsData.fuelType ?? 'Petrol';
-    final trans = widget.specsData.transmission ?? 'Automatic';
-    final drive = widget.specsData.driveType ?? '4WD';
-    final condition = widget.specsData.condition ?? 'Used';
+    final year = widget.specsData.year?.trim() ?? '';
+    final mileage = widget.specsData.mileage?.trim() ?? '';
+    final bodyType = widget.specsData.bodyType?.trim() ?? '';
+    final fuel = widget.specsData.fuelType?.trim() ?? '';
+    final trans = widget.specsData.transmission?.trim() ?? '';
+    final drive = widget.specsData.driveType?.trim() ?? '';
+    final condition = widget.specsData.condition?.trim() ?? '';
 
-    final generatedTitle = "$make $model • $year";
-    final generatedDesc =
-        "Excellent condition $make $model $year ($bodyType). "
-        "Single owner, well maintained and ready for a new owner. "
-        "Mileage: $mileage. Transmission: $trans. Fuel: $fuel. Drive: $drive. "
-        "Condition: $condition. Full service history available.";
+    final generatedTitle =
+        year.isNotEmpty ? "$make $model • $year" : "$make $model";
+    final parts = <String>[
+      [make, model, if (year.isNotEmpty) year].join(' ') +
+          (bodyType.isNotEmpty ? ' ($bodyType)' : '') +
+          '.',
+      if (condition.isNotEmpty) 'Condition: $condition.',
+      if (mileage.isNotEmpty)
+        'Mileage: ${mileage.toLowerCase().contains('km') ? mileage : '$mileage km'}.',
+      if (trans.isNotEmpty) 'Transmission: $trans.',
+      if (fuel.isNotEmpty) 'Fuel: $fuel.',
+      if (drive.isNotEmpty) 'Drive: $drive.',
+    ];
 
     setState(() {
       _titleController.text = generatedTitle;
-      _descriptionController.text = generatedDesc;
+      _descriptionController.text = parts.join(' ');
     });
 
     HelperUtils.showSnackBarMessage(
       context,
-      "AI title & description generated!",
+      "Title & description draft generated!",
       type: MessageType.success,
     );
   }
@@ -223,6 +230,7 @@ class _CarPostingDetailsScreenState extends State<CarPostingDetailsScreen> {
   }
 
   void _goToReviewStep() {
+    FocusScope.of(context).unfocus();
     final priceVal = double.tryParse(_priceController.text.replaceAll(',', '').trim());
     if (priceVal == null || priceVal <= 0) {
       HelperUtils.showSnackBarMessage(
@@ -424,7 +432,13 @@ class _CarPostingDetailsScreenState extends State<CarPostingDetailsScreen> {
               const SizedBox(width: 8),
             ],
           ),
-          body: _currentStep == 4 ? _buildReviewScreen() : _buildPhotosAndPriceScreen(),
+          body: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: () => FocusScope.of(context).unfocus(),
+            child: _currentStep == 4
+                ? _buildReviewScreen()
+                : _buildPhotosAndPriceScreen(),
+          ),
         ),
       ),
     );
@@ -927,8 +941,8 @@ class _CarPostingDetailsScreenState extends State<CarPostingDetailsScreen> {
   Widget _buildReviewScreen() {
     final makeName = widget.specsData.make.name;
     final modelName = widget.specsData.model.name;
-    final year = widget.specsData.year ?? '2022';
-    final mileage = widget.specsData.mileage ?? '48,000 km';
+    final year = widget.specsData.year?.trim() ?? '';
+    final mileage = widget.specsData.mileage?.trim() ?? '';
     final city = widget.specsData.emirate.isNotEmpty ? widget.specsData.emirate : 'Dushanbe';
     final priceVal = double.tryParse(_priceController.text.replaceAll(',', '').trim()) ?? widget.specsData.price;
     final priceFormatted = priceVal.toStringAsFixed(0).replaceAllMapped(
@@ -945,7 +959,7 @@ class _CarPostingDetailsScreenState extends State<CarPostingDetailsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                "Ready to publish",
+                totalPhotos > 0 ? "Ready to publish" : "Add photos to complete",
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -963,7 +977,17 @@ class _CarPostingDetailsScreenState extends State<CarPostingDetailsScreen> {
             ],
           ),
         ),
-        AdCreationStepper(currentStep: 4, onStepTapped: (step) { if (step == 2) setState(() => _currentStep = 2); }),
+        AdCreationStepper(
+          currentStep: 4,
+          incompleteSteps: {
+            if (totalPhotos == 0) 2,
+            if (priceVal <= 0) 3,
+          },
+          onStepTapped: (step) {
+            FocusScope.of(context).unfocus();
+            if (step == 2 || step == 3) setState(() => _currentStep = 2);
+          },
+        ),
         Expanded(
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
@@ -1073,25 +1097,26 @@ class _CarPostingDetailsScreenState extends State<CarPostingDetailsScreen> {
                               ),
                             ),
                             // Bottom Right: Photo counter badge
-                            Positioned(
-                              bottom: 10,
-                              right: 10,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.65),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(
-                                  "1/${totalPhotos > 0 ? totalPhotos : 5}",
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
+                            if (totalPhotos > 0)
+                              Positioned(
+                                bottom: 10,
+                                right: 10,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: 0.65),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Text(
+                                    "1/$totalPhotos",
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
                           ],
                         ),
                       ),
@@ -1112,7 +1137,9 @@ class _CarPostingDetailsScreenState extends State<CarPostingDetailsScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              "$priceFormatted ${Constant.currencySymbol}",
+                              priceVal > 0
+                                  ? "$priceFormatted ${Constant.currencySymbol.trim().isNotEmpty ? Constant.currencySymbol.trim() : 'TJS'}"
+                                  : "Price not set",
                               style: const TextStyle(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w800,
@@ -1120,19 +1147,37 @@ class _CarPostingDetailsScreenState extends State<CarPostingDetailsScreen> {
                               ),
                             ),
                             const SizedBox(height: 10),
-                            Row(
+                            Wrap(
+                              spacing: 14,
+                              runSpacing: 6,
+                              crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
-                                const Icon(Icons.calendar_today_outlined, size: 13, color: Color(0xFF64748B)),
-                                const SizedBox(width: 4),
-                                Text(year, style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-                                const SizedBox(width: 14),
-                                const Icon(Icons.speed_outlined, size: 14, color: Color(0xFF64748B)),
-                                const SizedBox(width: 4),
-                                Text(mileage.contains('km') ? mileage : "$mileage km", style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-                                const SizedBox(width: 14),
-                                const Icon(Icons.location_on_outlined, size: 14, color: Color(0xFF64748B)),
-                                const SizedBox(width: 4),
-                                Text(city, style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                                if (year.isNotEmpty)
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.calendar_today_outlined, size: 13, color: Color(0xFF64748B)),
+                                      const SizedBox(width: 4),
+                                      Text(year, style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                                    ],
+                                  ),
+                                if (mileage.isNotEmpty)
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.speed_outlined, size: 14, color: Color(0xFF64748B)),
+                                      const SizedBox(width: 4),
+                                      Text(mileage.toLowerCase().contains('km') ? mileage : "$mileage km", style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                                    ],
+                                  ),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.location_on_outlined, size: 14, color: Color(0xFF64748B)),
+                                    const SizedBox(width: 4),
+                                    Text(city, style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                                  ],
+                                ),
                               ],
                             ),
                           ],
@@ -1169,7 +1214,9 @@ class _CarPostingDetailsScreenState extends State<CarPostingDetailsScreen> {
                       _buildChecklistRow(
                         icon: Icons.directions_car_outlined,
                         title: "Vehicle details",
-                        subtitle: "$makeName $modelName • $year",
+                        subtitle: year.isNotEmpty
+                            ? "$makeName $modelName • $year"
+                            : "$makeName $modelName",
                         onEdit: () => Navigator.pop(context),
                       ),
                       const Divider(height: 1, color: Color(0xFFF1F5F9)),

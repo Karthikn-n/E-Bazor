@@ -155,7 +155,7 @@ class _JobSearchScreenState extends State<JobSearchScreen> {
           'search': query,
           'page': 1,
           'category_id': 4,
-          'city': HiveUtils.getCityName() ?? 'Dubai',
+          'city': HiveUtils.getCityName() ?? 'Dushanbe',
         },
       );
       log("📦 [JOB GET-ITEM SEARCH RES]: $itemRes");

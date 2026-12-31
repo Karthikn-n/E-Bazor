@@ -5,11 +5,13 @@ import 'package:Ebozor/utils/extensions/extensions.dart';
 class AdCreationStepper extends StatelessWidget {
   final int currentStep; // 1: Details, 2: Photos, 3: Price, 4: Review
   final ValueChanged<int>? onStepTapped;
+  final Set<int> incompleteSteps;
 
   const AdCreationStepper({
     super.key,
     required this.currentStep,
     this.onStepTapped,
+    this.incompleteSteps = const {},
   });
 
   static const List<String> _steps = ['Details', 'Photos', 'Price', 'Review'];
@@ -24,7 +26,8 @@ class AdCreationStepper extends StatelessWidget {
         children: List.generate(_steps.length, (index) {
           final stepNumber = index + 1;
           final isCurrent = currentStep == stepNumber;
-          final isCompleted = currentStep > stepNumber;
+          final isCompleted =
+              currentStep > stepNumber && !incompleteSteps.contains(stepNumber);
 
           return Expanded(
             child: GestureDetector(

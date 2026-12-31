@@ -49,7 +49,7 @@ class _LocationDetailsFormScreenState extends State<LocationDetailsFormScreen> {
   bool _isSaving = false;
   bool _isLocating = false;
 
-  LatLng _selectedLatLng = const LatLng(25.2048, 55.2708); // Dubai default
+  LatLng _selectedLatLng = const LatLng(38.5598, 68.7870); // Dushanbe default
   String _selectedLocationName = "Pinned Location";
   GoogleMapController? _mapController;
 
@@ -366,7 +366,7 @@ class _LocationDetailsFormScreenState extends State<LocationDetailsFormScreen> {
                         const SizedBox(height: 6),
                         Text(
                           _neighborhoodController.text.isNotEmpty
-                              ? "${_neighborhoodController.text}, ${_streetNameController.text.isNotEmpty ? _streetNameController.text : 'United Arab Emirates'}"
+                              ? "${_neighborhoodController.text}, ${_streetNameController.text.isNotEmpty ? _streetNameController.text : 'Tajikistan'}"
                               : "Click on map or change pin to update address",
                           style: TextStyle(
                             fontSize: 12.5,

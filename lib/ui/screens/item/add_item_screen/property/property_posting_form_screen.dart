@@ -114,7 +114,7 @@ class _PropertyPostingFormScreenState
     final savedCode = HiveUtils.getCountryCode();
     final countryCode = savedCode != null && savedCode.isNotEmpty
         ? (savedCode.startsWith('+') ? savedCode : '+$savedCode')
-        : '+971';
+        : '+992';
     final user = HiveUtils.getUserDetails();
     final userMobile = user.mobile?.trim() ?? '';
 
@@ -371,7 +371,7 @@ class _PropertyPostingFormScreenState
 
     final savedCode = HiveUtils.getCountryCode();
     final countryCodeDigits =
-        (savedCode ?? '971').replaceAll(RegExp(r'[^0-9]'), '');
+        (savedCode ?? '992').replaceAll(RegExp(r'[^0-9]'), '');
     final contactDigits =
         _phoneController.text.replaceAll(RegExp(r'[^0-9]'), '');
 
@@ -660,7 +660,7 @@ class _PropertyPostingFormScreenState
                   const PostingFieldLabel("Phone number *"),
                   _buildTextField(
                     controller: _phoneController,
-                    hint: "+971",
+                    hint: "+992",
                     keyboardType: TextInputType.phone,
                     validator: (val) => val == null || val.trim().isEmpty
                         ? "Phone number is required"

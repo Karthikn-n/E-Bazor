@@ -77,11 +77,11 @@ class _CarSpecsFormScreenState extends State<CarSpecsFormScreen> {
 
   // Specs attributes
   String? _selectedYear;
-  String _selectedCondition = 'Used';
-  String? _selectedBodyType = 'SUV';
-  String? _selectedFuelType = 'Petrol';
-  String? _selectedTransmission = 'Automatic';
-  String? _selectedDriveType = '4WD';
+  String _selectedCondition = '';
+  String? _selectedBodyType;
+  String? _selectedFuelType;
+  String? _selectedTransmission;
+  String? _selectedDriveType;
 
   @override
   void initState() {
@@ -136,7 +136,7 @@ class _CarSpecsFormScreenState extends State<CarSpecsFormScreen> {
         _selectedDriveType = initialData.driveType;
       }
       _priceController.text =
-          initialData.price > 0 ? initialData.price.toStringAsFixed(0) : "185000";
+          initialData.price > 0 ? initialData.price.toStringAsFixed(0) : "";
       if (initialData.phoneNumber.isNotEmpty) {
         _phoneController.text = initialData.phoneNumber;
       }
@@ -394,8 +394,17 @@ class _CarSpecsFormScreenState extends State<CarSpecsFormScreen> {
       return;
     }
 
-    final price = double.tryParse(_priceController.text.replaceAll(',', '').trim()) ?? 185000.0;
+    final price = double.tryParse(_priceController.text.replaceAll(',', '').trim()) ?? 0.0;
     final contactDigits = _phoneController.text.replaceAll(RegExp(r'[^0-9+]'), '');
+    final phoneDigitsOnly = contactDigits.replaceAll(RegExp(r'[^0-9]'), '');
+    if (phoneDigitsOnly.length < 7 || phoneDigitsOnly.length > 15) {
+      HelperUtils.showSnackBarMessage(
+        context,
+        "Please enter a valid contact phone number",
+        type: MessageType.warning,
+      );
+      return;
+    }
 
     final customFields = _adminFieldsController.toSubmissionMap();
     final customFieldLabels = <String, String>{
@@ -412,20 +421,20 @@ class _CarSpecsFormScreenState extends State<CarSpecsFormScreen> {
       model: _selectedModel!,
       trim: _selectedTrim,
       price: price,
-      phoneNumber: contactDigits.isNotEmpty ? contactDigits : "+992900000000",
+      phoneNumber: contactDigits,
       showPhoneNumber: _showPhoneNumber,
       customFields: customFields,
       customFieldLabels: customFieldLabels,
       remainingCustomFields: _remainingCustomFields,
       isEdit: widget.isEdit || widget.item != null,
       item: widget.item,
-      year: _selectedYear ?? '2022',
-      mileage: _mileageController.text.trim().isNotEmpty ? _mileageController.text.trim() : '48,000',
-      condition: _selectedCondition,
-      bodyType: _selectedBodyType ?? 'SUV',
-      fuelType: _selectedFuelType ?? 'Petrol',
-      transmission: _selectedTransmission ?? 'Automatic',
-      driveType: _selectedDriveType ?? '4WD',
+      year: _selectedYear,
+      mileage: _mileageController.text.trim(),
+      condition: _selectedCondition.isNotEmpty ? _selectedCondition : null,
+      bodyType: _selectedBodyType,
+      fuelType: _selectedFuelType,
+      transmission: _selectedTransmission,
+      driveType: _selectedDriveType,
       isNegotiable: true,
     );
 
@@ -558,7 +567,7 @@ class _CarSpecsFormScreenState extends State<CarSpecsFormScreen> {
                               itemLabel: (m) => m.name,
                               hint: _isLoadingModels
                                   ? "Loading..."
-                                  : (_selectedMake == null ? "Select Make" : "Model"),
+                                  : (_selectedMake == null ? "Select Model" : "Model"),
                               onChanged: _selectedMake == null || _isLoadingModels
                                   ? null
                                   : _onModelChanged,

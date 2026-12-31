@@ -1,14 +1,16 @@
 import 'package:Ebozor/app/routes.dart';
+import 'package:Ebozor/data/repositories/seller/seller_verification_field_repository.dart';
 import 'package:Ebozor/ui/screens/widgets/animated_routes/blur_page_route.dart';
 import 'package:Ebozor/ui/theme/theme.dart';
+import 'package:Ebozor/utils/ApiService/api.dart';
 import 'package:Ebozor/utils/LocalStoreage/hive_utils.dart';
 import 'package:Ebozor/utils/app_icon.dart';
-import 'package:Ebozor/utils/constant.dart';
 import 'package:Ebozor/utils/extensions/extensions.dart';
 import 'package:Ebozor/utils/helper_utils.dart';
+import 'package:Ebozor/utils/phone_number_helper.dart';
 import 'package:Ebozor/utils/ui_utils.dart';
+import 'package:Ebozor/utils/validator.dart';
 import 'package:country_picker/country_picker.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -48,9 +50,11 @@ class ChooseOtpMethodScreen extends StatefulWidget {
 }
 
 class _ChooseOtpMethodScreenState extends State<ChooseOtpMethodScreen> {
+  final SellerVerificationFieldRepository _verificationRepo =
+      SellerVerificationFieldRepository();
   late final TextEditingController _phoneController;
   late String _countryCode;
-  String _flagEmoji = "🇦🇪";
+  late String _flagEmoji;
   bool _isLoading = false;
 
   @override
@@ -60,28 +64,23 @@ class _ChooseOtpMethodScreenState extends State<ChooseOtpMethodScreen> {
   }
 
   void _initPhone() {
+    final user = HiveUtils.getUserDetails();
     String initial = widget.phoneNumber.trim();
     if (initial.isEmpty) {
-      initial = HiveUtils.getUserDetails().mobile?.trim() ?? "";
+      initial = user.mobile?.trim() ?? '';
     }
 
-    if (initial.startsWith("+91")) {
-      _countryCode = "+91";
-      _flagEmoji = "🇮🇳";
-      _phoneController = TextEditingController(text: initial.substring(3));
-    } else if (initial.startsWith("+971")) {
-      _countryCode = "+971";
-      _flagEmoji = "🇦🇪";
-      _phoneController = TextEditingController(text: initial.substring(4));
-    } else if (initial.startsWith("+")) {
-      _countryCode =
-          initial.substring(0, initial.length > 4 ? 4 : initial.length);
-      _phoneController = TextEditingController(
-          text: initial.substring(initial.length > 4 ? 4 : 0));
-    } else {
-      _countryCode = '+${Constant.defaultCountryCode.replaceAll('+', '')}';
-      _phoneController = TextEditingController(text: initial);
-    }
+    final savedCode = user.countryCode?.trim().isNotEmpty == true
+        ? user.countryCode
+        : HiveUtils.getCountryCode();
+    final parsed = PhoneNumberHelper.parse(
+      initial,
+      fallbackCountryCode: savedCode,
+    );
+
+    _countryCode = parsed.countryCode;
+    _flagEmoji = parsed.flagEmoji;
+    _phoneController = TextEditingController(text: parsed.nationalNumber);
   }
 
   @override
@@ -90,24 +89,29 @@ class _ChooseOtpMethodScreenState extends State<ChooseOtpMethodScreen> {
     super.dispose();
   }
 
-  String get _fullPhoneNumber {
-    String cleanPhone =
-        _phoneController.text.trim().replaceAll(RegExp(r'[^0-9]'), '');
-    String cleanCode = _countryCode.trim().replaceAll(RegExp(r'[^0-9+]'), '');
-    if (!cleanCode.startsWith('+')) {
-      cleanCode = '+$cleanCode';
-    }
-    final codeDigits = cleanCode.replaceAll('+', '');
-    if (cleanPhone.startsWith(codeDigits)) {
-      cleanPhone = cleanPhone.substring(codeDigits.length);
-    }
-    return '$cleanCode$cleanPhone';
-  }
+  String get _localPhoneNumber => PhoneNumberHelper.normalizeLocalNumber(
+        _phoneController.text,
+        _countryCode,
+      );
+
+  String get _fullPhoneNumber => '$_countryCode$_localPhoneNumber';
 
   void _selectCountry() {
     showCountryPicker(
       context: context,
       showPhoneCode: true,
+      favorite: const <String>[
+        'TJ',
+        'RU',
+        'UZ',
+        'KZ',
+        'KG',
+        'AE',
+        'IN',
+        'TR',
+        'GB',
+        'US',
+      ],
       countryListTheme: CountryListThemeData(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         backgroundColor: context.color.secondaryColor,
@@ -122,11 +126,28 @@ class _ChooseOtpMethodScreenState extends State<ChooseOtpMethodScreen> {
     );
   }
 
-  Future<void> _sendFirebaseOtp() async {
-    
-    final localNumber =
-        _phoneController.text.replaceAll(RegExp(r'[^0-9]'), '');
-    if (localNumber.length < 6) {
+  Future<void> _sendPhoneOtp() async {
+    final raw = _phoneController.text.trim();
+    final parsed = raw.startsWith('+')
+        ? PhoneNumberHelper.parse(raw, fallbackCountryCode: _countryCode)
+        : null;
+    if (parsed != null && parsed.nationalNumber.isNotEmpty) {
+      setState(() {
+        _countryCode = parsed.countryCode;
+        _flagEmoji = parsed.flagEmoji;
+        _phoneController.text = parsed.nationalNumber;
+      });
+    }
+
+    final localNumber = _localPhoneNumber;
+    final codeDigits = _countryCode.replaceAll(RegExp(r'[^0-9]'), '');
+    final isValidLength = localNumber.length >= 6 && localNumber.length <= 15;
+    final isValidNumber = isValidLength &&
+        (Validator.isValidPhoneNumber(localNumber, codeDigits) ||
+            (localNumber.length >= 7 && _countryCode != '+992') ||
+            (_countryCode == '+992' && localNumber.length == 9));
+
+    if (!isValidNumber) {
       HelperUtils.showSnackBarMessage(
         context,
         'Please enter a valid phone number',
@@ -139,57 +160,59 @@ class _ChooseOtpMethodScreenState extends State<ChooseOtpMethodScreen> {
     setState(() => _isLoading = true);
 
     try {
-      await FirebaseAuth.instance.verifyPhoneNumber(
-        phoneNumber: targetPhone,
-        timeout: const Duration(seconds: 60),
-        verificationCompleted: (PhoneAuthCredential credential) async {
-          // If auto-verified on Android, handled seamlessly
-        },
-        verificationFailed: (FirebaseAuthException e) {
-          if (mounted) {
-            setState(() => _isLoading = false);
-            HelperUtils.showSnackBarMessage(
-              context,
-              e.message ?? "SMS Verification failed (${e.code})",
-              type: MessageType.error,
-            );
-          }
-        },
-        codeSent: (String verificationId, int? resendToken) async {
-          if (!mounted) return;
-          setState(() => _isLoading = false);
+      final result = await _verificationRepo.sendPhoneOtp(
+        phoneNumber: localNumber,
+        countryCode: _countryCode,
+      );
+      if (!mounted) return;
+      setState(() => _isLoading = false);
 
-          final verified = await Navigator.pushNamed(
+      HelperUtils.showSnackBarMessage(
+        context,
+        result.message,
+        type: MessageType.success,
+      );
+
+      final verified = await Navigator.pushNamed(
+        context,
+        Routes.confirmPhoneNumberScreen,
+        arguments: {
+          'phoneNumber': targetPhone,
+          'localPhoneNumber': localNumber,
+          'countryCode': _countryCode,
+          'resendCooldownSeconds': result.resendCooldownSeconds,
+          'expiresInSeconds': result.expiresInSeconds,
+          'channel': result.channel,
+          'verificationPurpose': widget.verificationPurpose,
+          'isFromSellerVerification': widget.isFromSellerVerification,
+          'onVerified': widget.onVerified,
+        },
+      );
+
+      if (mounted && verified == true) {
+        if (widget.isFromSellerVerification) {
+          Navigator.pushReplacementNamed(
             context,
-            Routes.confirmPhoneNumberScreen,
-            arguments: {
-              'phoneNumber': targetPhone,
-              'verificationId': verificationId,
-              'resendToken': resendToken,
-              'channel': 'SMS',
-              'verificationPurpose': widget.verificationPurpose,
-              'isFromSellerVerification': widget.isFromSellerVerification,
-              'onVerified': widget.onVerified,
-            },
+            Routes.sellerVerificationScreen,
+            arguments: {'isResubmitted': false},
           );
-
-          if (mounted && verified == true) {
-            if (widget.isFromSellerVerification) {
-              Navigator.pushReplacementNamed(
-                context,
-                Routes.sellerVerificationScreen,
-                arguments: {'isResubmitted': false},
-              );
-            } else {
-              Navigator.pop(context, true);
-            }
-          }
-        },
-        codeAutoRetrievalTimeout: (String verificationId) {
-          if (mounted) {
-            setState(() => _isLoading = false);
-          }
-        },
+        } else {
+          Navigator.pop(context, true);
+        }
+      }
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      final isDisabled =
+          e.code?.toString().toUpperCase() == 'ALIF_SMS_DISABLED';
+      HelperUtils.showSnackBarMessage(
+        context,
+        e.errorMessage?.toString().isNotEmpty == true
+            ? e.errorMessage.toString()
+            : (isDisabled
+                ? 'SMS verification is temporarily unavailable'
+                : 'Could not send SMS verification code'),
+        type: isDisabled ? MessageType.warning : MessageType.error,
       );
     } catch (error) {
       if (mounted) {
@@ -311,10 +334,14 @@ class _ChooseOtpMethodScreenState extends State<ChooseOtpMethodScreen> {
                             color: context.color.textDefaultColor,
                           ),
                           inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly
+                            FilteringTextInputFormatter.allow(
+                              RegExp(r'[0-9+\s\-()]'),
+                            ),
                           ],
                           decoration: InputDecoration(
-                            hintText: 'Enter mobile number',
+                            hintText: _countryCode == '+992'
+                                ? '90 123 4567'
+                                : 'Enter mobile number',
                             hintStyle: TextStyle(
                               color: context.color.textLightColor
                                   .withValues(alpha: 0.7),
@@ -337,7 +364,7 @@ class _ChooseOtpMethodScreenState extends State<ChooseOtpMethodScreen> {
                   width: double.infinity,
                   height: 48,
                   child: ElevatedButton(
-                    onPressed: _isLoading ? null : _sendFirebaseOtp,
+                    onPressed: _isLoading ? null : _sendPhoneOtp,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: context.color.territoryColor,
                       foregroundColor: Colors.white,

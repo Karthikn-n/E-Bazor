@@ -6,7 +6,9 @@ import 'package:Ebozor/ui/theme/theme.dart';
 import 'package:Ebozor/utils/LocalStoreage/hive_utils.dart';
 import 'package:Ebozor/utils/extensions/extensions.dart';
 import 'package:Ebozor/utils/helper_utils.dart';
+import 'package:Ebozor/utils/phone_number_helper.dart';
 import 'package:Ebozor/utils/ui_utils.dart';
+import 'package:Ebozor/utils/validator.dart';
 
 class PhoneNumbersScreen extends StatefulWidget {
   const PhoneNumbersScreen({super.key});
@@ -23,8 +25,8 @@ class PhoneNumbersScreen extends StatefulWidget {
 
 class _PhoneNumbersScreenState extends State<PhoneNumbersScreen> {
   final TextEditingController _phoneController = TextEditingController();
-  String _countryCode = "+971";
-  String _flagEmoji = "🇦🇪";
+  late String _countryCode;
+  late String _flagEmoji;
   bool _isEditing = false;
   String? _currentMobile;
 
@@ -32,8 +34,21 @@ class _PhoneNumbersScreenState extends State<PhoneNumbersScreen> {
   void initState() {
     super.initState();
     final user = HiveUtils.getUserDetails();
-    _currentMobile = user.mobile?.trim();
-    if (_currentMobile == null || _currentMobile!.isEmpty) {
+    final savedCode = user.countryCode?.trim().isNotEmpty == true
+        ? user.countryCode
+        : HiveUtils.getCountryCode();
+    _countryCode = PhoneNumberHelper.normalizeDialCode(savedCode);
+    _flagEmoji = PhoneNumberHelper.flagForDialCode(_countryCode);
+
+    final rawMobile = user.mobile?.trim();
+    if (rawMobile != null && rawMobile.isNotEmpty) {
+      final parsed = PhoneNumberHelper.parse(
+        rawMobile,
+        fallbackCountryCode: _countryCode,
+      );
+      _currentMobile = parsed.fullNumber;
+    } else {
+      _currentMobile = null;
       _isEditing = true;
     }
   }
@@ -50,19 +65,16 @@ class _PhoneNumbersScreenState extends State<PhoneNumbersScreen> {
       showWorldWide: false,
       showPhoneCode: true,
       favorite: const <String>[
+        'TJ',
+        'RU',
+        'UZ',
+        'KZ',
+        'KG',
         'AE',
-        'SA',
-        'QA',
-        'KW',
-        'OM',
-        'BH',
         'IN',
-        'PK',
-        'EG',
+        'TR',
         'GB',
         'US',
-        'CA',
-        'AU',
       ],
       countryListTheme: CountryListThemeData(
         backgroundColor: context.color.secondaryColor,
@@ -110,9 +122,29 @@ class _PhoneNumbersScreenState extends State<PhoneNumbersScreen> {
     );
   }
 
-  void _onAddNumber() {
+  Future<void> _onAddNumber() async {
     final raw = _phoneController.text.trim();
-    if (raw.isEmpty) {
+    final parsed = raw.startsWith('+')
+        ? PhoneNumberHelper.parse(raw, fallbackCountryCode: _countryCode)
+        : null;
+    if (parsed != null && parsed.nationalNumber.isNotEmpty) {
+      setState(() {
+        _countryCode = parsed.countryCode;
+        _flagEmoji = parsed.flagEmoji;
+        _phoneController.text = parsed.nationalNumber;
+      });
+    }
+
+    final localNumber =
+        PhoneNumberHelper.normalizeLocalNumber(_phoneController.text, _countryCode);
+    final codeDigits = _countryCode.replaceAll(RegExp(r'[^0-9]'), '');
+    final isValid = localNumber.length >= 6 &&
+        localNumber.length <= 15 &&
+        (Validator.isValidPhoneNumber(localNumber, codeDigits) ||
+            (localNumber.length >= 7 && _countryCode != '+992') ||
+            (_countryCode == '+992' && localNumber.length == 9));
+
+    if (!isValid) {
       HelperUtils.showSnackBarMessage(
         context,
         "Please enter a valid mobile number",
@@ -121,16 +153,30 @@ class _PhoneNumbersScreenState extends State<PhoneNumbersScreen> {
       return;
     }
 
-    final code = _countryCode.replaceAll("+", "").trim();
-    final fullNumber = raw.startsWith(code) ? "+$raw" : "+$code$raw";
+    final fullNumber = "$_countryCode$localNumber";
 
-    Navigator.pushNamed(
+    final verified = await Navigator.pushNamed(
       context,
       Routes.chooseOtpMethodScreen,
       arguments: {
         'phoneNumber': fullNumber,
       },
     );
+
+    if (mounted && verified == true) {
+      final user = HiveUtils.getUserDetails();
+      final updated = PhoneNumberHelper.parse(
+        user.mobile ?? fullNumber,
+        fallbackCountryCode: user.countryCode ?? _countryCode,
+      );
+      setState(() {
+        _countryCode = updated.countryCode;
+        _flagEmoji = updated.flagEmoji;
+        _currentMobile = updated.fullNumber;
+        _isEditing = false;
+        _phoneController.clear();
+      });
+    }
   }
 
   @override
@@ -381,7 +427,9 @@ class _PhoneNumbersScreenState extends State<PhoneNumbersScreen> {
                                         color: context.color.textDefaultColor,
                                       ),
                                       decoration: InputDecoration(
-                                        hintText: "5X XXX XXXX",
+                                        hintText: _countryCode == "+992"
+                                            ? "90 123 4567"
+                                            : "Enter mobile number",
                                         hintStyle: TextStyle(
                                           fontSize: 14.5,
                                           color: context.color.textLightColor

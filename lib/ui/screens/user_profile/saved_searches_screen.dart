@@ -1058,7 +1058,7 @@ class _SwipeableSavedSearchTileState extends State<_SwipeableSavedSearchTile>
     final search = widget.search;
     final locationText = search.location?.isNotEmpty == true
         ? search.location!.toUpperCase()
-        : "DUBAI";
+        : "DUSHANBE";
 
     // Category / Hierarchy name
     String categorySubtitle = "";

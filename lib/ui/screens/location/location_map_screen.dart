@@ -67,8 +67,8 @@ class _LocationMapScreenState extends State<LocationMapScreen> {
         HiveUtils.getLongitude() ?? HiveUtils.getCurrentLongitude() ?? 0.0;
 
     if (initialLat == 0.0 || initialLng == 0.0) {
-      initialLat = double.tryParse(Constant.defaultLatitude) ?? 25.2048;
-      initialLng = double.tryParse(Constant.defaultLongitude) ?? 55.2708;
+      initialLat = double.tryParse(Constant.defaultLatitude) ?? 38.5598;
+      initialLng = double.tryParse(Constant.defaultLongitude) ?? 68.7870;
     }
 
     latitude = initialLat;
@@ -276,7 +276,7 @@ class _LocationMapScreenState extends State<LocationMapScreen> {
     try {
       final results = await LocationSearchHelper.search(
         trimmedQuery,
-        defaultCountry: HiveUtils.getCountryName() ?? 'United Arab Emirates',
+        defaultCountry: HiveUtils.getCountryName() ?? 'Tajikistan',
       );
 
       if (mounted) {

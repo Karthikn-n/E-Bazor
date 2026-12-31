@@ -222,22 +222,47 @@ class FilterRepository {
       return configuration;
     }
 
+    FilterCategory withoutSubdataPlaceholder() {
+      final cleanedFilters = List<FilterItem>.from(configuration.filters);
+      final modelFilter = cleanedFilters[modelIndex];
+      final cleanedValues = modelFilter.values
+          .where((v) => v.trim().toLowerCase() != Api.getCategorySubdataApi)
+          .toList(growable: false);
+      if (cleanedValues.length == modelFilter.values.length) {
+        return configuration;
+      }
+      if (cleanedValues.isEmpty) {
+        cleanedFilters.removeAt(modelIndex);
+      } else {
+        cleanedFilters[modelIndex] = modelFilter.copyWith(values: cleanedValues);
+      }
+      return FilterCategory(
+        id: configuration.id,
+        name: configuration.name,
+        slug: configuration.slug,
+        children: configuration.children,
+        filters: cleanedFilters,
+      );
+    }
+
     try {
       final response = await _dio.get(
         Api.getCategorySubdataApi,
         queryParameters: {Api.categoryId: categoryId},
       );
       final rawData = response.data is Map ? response.data['data'] : null;
-      if (rawData is! List) return configuration;
+      if (rawData is! List) return withoutSubdataPlaceholder();
 
       final subdata = rawData
           .whereType<Map>()
           .map((entry) =>
               (entry['title'] ?? entry['name'])?.toString().trim() ?? '')
-          .where((value) => value.isNotEmpty)
+          .where((value) =>
+              value.isNotEmpty &&
+              value.toLowerCase() != Api.getCategorySubdataApi)
           .toSet()
           .toList(growable: false);
-      if (subdata.isEmpty) return configuration;
+      if (subdata.isEmpty) return withoutSubdataPlaceholder();
 
       final filters = List<FilterItem>.from(configuration.filters);
       filters[modelIndex] = filters[modelIndex].copyWith(
@@ -257,13 +282,13 @@ class FilterRepository {
         'Could not refresh model options for category $categoryId: ${error.message}',
         name: Api.getCategorySubdataApi,
       );
-      return configuration;
+      return withoutSubdataPlaceholder();
     } catch (error) {
       log(
         'Invalid model options for category $categoryId: $error',
         name: Api.getCategorySubdataApi,
       );
-      return configuration;
+      return withoutSubdataPlaceholder();
     }
   }
 }

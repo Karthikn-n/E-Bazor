@@ -59,10 +59,10 @@ class _MotorsServiceRequestScreenState
   bool _agree = false;
   bool _loading = false;
   bool _loadingMakes = false;
-  String _phoneCountryCode = '971';
-  String _phoneCountryFlag = '\u{1F1E6}\u{1F1EA}';
-  String _sellerCountryCode = '971';
-  String _sellerCountryFlag = '\u{1F1E6}\u{1F1EA}';
+  String _phoneCountryCode = '992';
+  String _phoneCountryFlag = '\u{1F1F9}\u{1F1EF}';
+  String _sellerCountryCode = '992';
+  String _sellerCountryFlag = '\u{1F1F9}\u{1F1EF}';
 
   bool get _isInspection => widget.type == MotorsServiceType.inspection;
   bool get _isFinance => widget.type == MotorsServiceType.finance;
@@ -118,11 +118,11 @@ class _MotorsServiceRequestScreenState
     _nameController.text = user.name ?? '';
     _emailController.text = user.email ?? '';
     final savedCode =
-        (HiveUtils.getCountryCode() ?? '971').replaceAll(RegExp(r'\D'), '');
+        (HiveUtils.getCountryCode() ?? '992').replaceAll(RegExp(r'\D'), '');
     if (savedCode.isNotEmpty) {
       _phoneCountryCode = savedCode;
       _phoneCountryFlag =
-          savedCode == '971' ? '\u{1F1E6}\u{1F1EA}' : '\u{1F310}';
+          savedCode == '992' ? '\u{1F1F9}\u{1F1EF}' : '\u{1F310}';
     }
     _phoneController.text = _localPhoneNumber(
       user.mobile ?? '',
@@ -140,7 +140,8 @@ class _MotorsServiceRequestScreenState
     if (digits.startsWith(countryCode)) {
       digits = digits.substring(countryCode.length);
     }
-    if (countryCode == '971' && digits.startsWith('0')) {
+    if ((countryCode == '971' || countryCode == '992') &&
+        digits.startsWith('0')) {
       digits = digits.substring(1);
     }
     return digits;

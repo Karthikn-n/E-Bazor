@@ -9,6 +9,7 @@ import 'package:Ebozor/settings.dart';
 import 'package:Ebozor/ui/theme/theme.dart';
 import 'package:Ebozor/utils/extensions/extensions.dart';
 import 'package:Ebozor/utils/ApiService/api.dart';
+import 'package:Ebozor/utils/phone_number_helper.dart';
 import 'package:Ebozor/utils/LocalStoreage/hive_utils.dart';
 import 'package:encrypt/encrypt.dart' as encrypt;
 
@@ -427,7 +428,16 @@ class HelperUtils {
     late Uri redirectUri;
 
     if (isTelephone) {
-      redirectUri = Uri.parse("tel:$value");
+      final sanitized = PhoneNumberHelper.sanitizeDialNumber(value);
+      if (sanitized == null) {
+        HelperUtils.showSnackBarMessage(
+          context,
+          'Invalid phone number',
+          type: MessageType.warning,
+        );
+        return;
+      }
+      redirectUri = Uri(scheme: 'tel', path: sanitized);
     } else if (isMail) {
       redirectUri = Uri(
         scheme: 'mailto',

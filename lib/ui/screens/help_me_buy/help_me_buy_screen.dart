@@ -30,8 +30,8 @@ class _HelpMeBuyScreenState extends State<HelpMeBuyScreen> {
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _messageController = TextEditingController();
 
-  String _phoneCountryCode = "971";
-  String _phoneCountryFlag = "🇦🇪";
+  String _phoneCountryCode = "992";
+  String _phoneCountryFlag = "🇹🇯";
   String _selectedServiceType = "Car Buying Assistance";
   bool _isSubmitting = false;
   bool _isSubmitted = false;

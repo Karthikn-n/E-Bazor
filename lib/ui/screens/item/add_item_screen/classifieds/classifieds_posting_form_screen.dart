@@ -148,7 +148,7 @@ class _ClassifiedsPostingFormScreenState
     final savedCode = HiveUtils.getCountryCode();
     final countryCode = savedCode != null && savedCode.isNotEmpty
         ? (savedCode.startsWith('+') ? savedCode : '+$savedCode')
-        : '+971';
+        : '+992';
     final user = HiveUtils.getUserDetails();
     final userMobile = user.mobile?.trim() ?? '';
 
@@ -407,7 +407,7 @@ class _ClassifiedsPostingFormScreenState
 
     final savedCode = HiveUtils.getCountryCode();
     final countryCodeDigits =
-        (savedCode ?? '971').replaceAll(RegExp(r'[^0-9]'), '');
+        (savedCode ?? '992').replaceAll(RegExp(r'[^0-9]'), '');
     final contactDigits =
         _phoneController.text.replaceAll(RegExp(r'[^0-9]'), '');
 
@@ -596,7 +596,9 @@ class _ClassifiedsPostingFormScreenState
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    "Include as much details and pictures as possible, and set the right price!",
+                    _isJobAd
+                        ? "Provide clear role details, qualifications, and salary expectations."
+                        : "Include as much details and pictures as possible, and set the right price!",
                     style: TextStyle(
                       fontSize: 13.5,
                       color: context.color.textLightColor,
@@ -617,10 +619,10 @@ class _ClassifiedsPostingFormScreenState
                   const SizedBox(height: 20),
 
                   // 1. Title
-                  const PostingFieldLabel("Title *"),
+                  PostingFieldLabel(_isJobAd ? "Job title *" : "Title *"),
                   _buildTextField(
                     controller: _titleController,
-                    hint: "Item title",
+                    hint: _isJobAd ? "e.g. Accountant" : "Item title",
                     validator: (val) => val == null || val.trim().isEmpty
                         ? "Title is required"
                         : null,
@@ -643,8 +645,9 @@ class _ClassifiedsPostingFormScreenState
                   ),
                   _buildTextField(
                     controller: _descriptionController,
-                    hint:
-                        "Describe the item features, condition, brand, and usage...",
+                    hint: _isJobAd
+                        ? "Describe responsibilities, qualifications, work type, and employer details..."
+                        : "Describe the features, condition, brand, and usage...",
                     maxLines: 4,
                     onChanged: (_) => setState(() {}),
                     validator: (val) => val == null || val.trim().isEmpty
@@ -694,7 +697,7 @@ class _ClassifiedsPostingFormScreenState
                   const PostingFieldLabel("Phone number *"),
                   _buildTextField(
                     controller: _phoneController,
-                    hint: "+971",
+                    hint: "+992",
                     keyboardType: TextInputType.phone,
                     validator: (val) => val == null || val.trim().isEmpty
                         ? "Phone number is required"

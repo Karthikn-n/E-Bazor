@@ -104,7 +104,10 @@ class _CarPackagePaymentScreenState extends State<CarPackagePaymentScreen> {
           AppSettings.stripeStatus =
               int.tryParse(stripeData['status']?.toString() ?? "0") ?? 0;
           AppSettings.stripeCurrency =
-              stripeData['currency_code']?.toString() ?? "AED";
+              stripeData['currency_code']?.toString() ??
+                  (Constant.currencySymbol.trim().isNotEmpty
+                      ? Constant.currencySymbol.trim()
+                      : "TJS");
           log("💳 [STRIPE SETTINGS] Key: ${AppSettings.stripePublishableKey}, Status: ${AppSettings.stripeStatus}, Currency: ${AppSettings.stripeCurrency}");
         }
       }
@@ -475,7 +478,9 @@ class _CarPackagePaymentScreenState extends State<CarPackagePaymentScreen> {
         AppSettings.stripePublishableKey,
         AppSettings.stripeCurrency.isNotEmpty
             ? AppSettings.stripeCurrency
-            : "AED",
+            : (Constant.currencySymbol.trim().isNotEmpty
+                ? Constant.currencySymbol.trim()
+                : "TJS"),
       );
 
       // Determine real dynamic package ID and add-on package IDs
@@ -552,7 +557,9 @@ class _CarPackagePaymentScreenState extends State<CarPackagePaymentScreen> {
         amount: _totalAmount.toString(),
         currency: AppSettings.stripeCurrency.isNotEmpty
             ? AppSettings.stripeCurrency
-            : "AED",
+            : (Constant.currencySymbol.trim().isNotEmpty
+                ? Constant.currencySymbol.trim()
+                : "TJS"),
         clientSecret: clientSecret,
         paymentIntentId: paymentIntentId,
       );

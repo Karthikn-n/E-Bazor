@@ -3,6 +3,7 @@ import 'package:Ebozor/data/repositories/motors_service_repository.dart';
 import 'package:Ebozor/ui/screens/widgets/animated_routes/blur_page_route.dart';
 import 'package:Ebozor/ui/theme/theme.dart';
 import 'package:Ebozor/utils/LocalStoreage/hive_utils.dart';
+import 'package:Ebozor/utils/constant.dart';
 import 'package:Ebozor/utils/extensions/extensions.dart';
 import 'package:Ebozor/utils/ui_utils.dart';
 import 'package:flutter/material.dart';
@@ -331,7 +332,7 @@ class _CarInspectionHistoryScreenState
                       ),
                     ),
                     Text(
-                      'AED ${record.price!.toStringAsFixed(0)}',
+                      '${Constant.currencySymbol.trim().isNotEmpty ? Constant.currencySymbol.trim() : 'TJS'} ${record.price!.toStringAsFixed(0)}',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,

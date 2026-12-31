@@ -29,7 +29,7 @@ class StripeService {
   static Future<bool> payWithPaymentSheet({
     required BuildContext context,
     String amount = "0",
-    String currency = 'AED',
+    String currency = 'TJS',
     String clientSecret = '',
     String paymentIntentId = '',
     String merchantDisplayName = "",

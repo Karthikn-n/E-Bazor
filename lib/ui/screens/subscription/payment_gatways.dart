@@ -74,7 +74,9 @@ class PaymentGateways {
       amount: (paymentIntent['amount'] ?? price).toString(),
       currency: AppSettings.stripeCurrency.isNotEmpty
           ? AppSettings.stripeCurrency
-          : "AED",
+          : (Constant.currencySymbol.trim().isNotEmpty
+              ? Constant.currencySymbol.trim()
+              : "TJS"),
       clientSecret: clientSecret,
       paymentIntentId: paymentIntentId,
     );

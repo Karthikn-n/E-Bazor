@@ -65,14 +65,15 @@ class CategoryHomeCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           SizedBox(
-            width: 78,
+            width: 84,
             child: Text(
               title,
               textAlign: TextAlign.center,
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 11.5,
+                height: 1.15,
                 color: context.color.textColorDark,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -0.1,

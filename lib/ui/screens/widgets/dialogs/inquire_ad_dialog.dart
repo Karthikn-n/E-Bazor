@@ -147,7 +147,9 @@ class _InquireAdBottomSheetState extends State<InquireAdBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final currency = Constant.currencySymbol.isNotEmpty ? Constant.currencySymbol : "AED";
+    final currency = Constant.currencySymbol.trim().isNotEmpty
+        ? Constant.currencySymbol.trim()
+        : "TJS";
     final priceStr = widget.model.price != null
         ? "$currency ${widget.model.price!.toStringAsFixed(widget.model.price!.truncateToDouble() == widget.model.price! ? 0 : 2)}"
         : "";

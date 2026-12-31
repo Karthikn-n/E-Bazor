@@ -11,6 +11,7 @@ import 'package:Ebozor/ui/screens/widgets/car_finance_calculator.dart';
 import 'package:Ebozor/ui/theme/theme.dart';
 import 'package:Ebozor/utils/ApiService/api.dart';
 import 'package:Ebozor/utils/LocalStoreage/hive_utils.dart';
+import 'package:Ebozor/utils/constant.dart';
 import 'package:Ebozor/utils/extensions/extensions.dart';
 import 'package:Ebozor/utils/helper_utils.dart';
 import 'package:Ebozor/utils/ui_utils.dart';
@@ -361,9 +362,9 @@ class _MotorsServiceScreenState extends State<MotorsServiceScreen> {
           const SizedBox(height: 5),
           Text(_subtitle, style: const TextStyle(height: 1.35)),
           if (_selectedType == MotorsServiceType.inspection)
-            const Text(
-              'Packages start from AED 369.',
-              style: TextStyle(fontWeight: FontWeight.w700),
+            Text(
+              'Packages start from ${Constant.currencySymbol.trim().isNotEmpty ? Constant.currencySymbol.trim() : 'TJS'} 369.',
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           const SizedBox(height: 10),
           SizedBox(
@@ -570,7 +571,7 @@ class _MotorsServiceScreenState extends State<MotorsServiceScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'AED ${inspectionPackage.price.toStringAsFixed(0)}',
+                            '${Constant.currencySymbol.trim().isNotEmpty ? Constant.currencySymbol.trim() : 'TJS'} ${inspectionPackage.price.toStringAsFixed(0)}',
                             style: const TextStyle(
                               fontSize: 27,
                               fontWeight: FontWeight.w800,
@@ -602,7 +603,7 @@ class _MotorsServiceScreenState extends State<MotorsServiceScreen> {
                   children: [
                     Flexible(
                       child: Text(
-                        'Pay in 4 payments of AED ${installment.toStringAsFixed(2)} with',
+                        'Pay in 4 payments of ${Constant.currencySymbol.trim().isNotEmpty ? Constant.currencySymbol.trim() : 'TJS'} ${installment.toStringAsFixed(2)} with',
                         style: const TextStyle(
                           fontSize: 11.5,
                           fontStyle: FontStyle.italic,

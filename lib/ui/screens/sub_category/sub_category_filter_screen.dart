@@ -1046,20 +1046,25 @@ class _FiltersPageState extends State<FiltersPage> {
 
   IconData _getFallbackIcon(String title) {
     final t = title.toLowerCase();
-    if (t.contains('category')) return Icons.directions_car_outlined;
-    if (t.contains('make') || t.contains('brand')) return Icons.directions_car_filled_outlined;
-    if (t.contains('model')) return Icons.directions_car_outlined;
-    if (t.contains('price')) return Icons.account_balance_wallet_outlined;
+    if (t.contains('property') || t.contains('apartment') || t.contains('villa') || t.contains('house') || t.contains('room')) {
+      return Icons.home_work_outlined;
+    }
+    if (t.contains('category')) return Icons.category_outlined;
+    if (t.contains('make') || t.contains('brand')) return Icons.branding_watermark_outlined;
+    if (t.contains('model')) return Icons.list_alt_outlined;
+    if (t.contains('price') || t.contains('salary')) return Icons.account_balance_wallet_outlined;
     if (t.contains('year')) return Icons.calendar_month_outlined;
     if (t.contains('mileage') || t.contains('kilometer') || t.contains('km')) return Icons.speed_outlined;
     if (t.contains('transmission') || t.contains('gear')) return Icons.settings_outlined;
-    if (t.contains('body') || t.contains('type')) return Icons.directions_car_outlined;
+    if (t.contains('body')) return Icons.directions_car_outlined;
+    if (t.contains('type')) return Icons.category_outlined;
     if (t.contains('condition')) return Icons.shield_outlined;
     if (t.contains('location') || t.contains('city') || t.contains('area')) return Icons.location_on_outlined;
     if (t.contains('seller')) return Icons.person_outline;
     if (t.contains('fuel')) return Icons.local_gas_station_outlined;
     if (t.contains('color')) return Icons.palette_outlined;
-    if (t.contains('door')) return Icons.meeting_room_outlined;
+    if (t.contains('door') || t.contains('bed') || t.contains('bath')) return Icons.meeting_room_outlined;
+    if (t.contains('size') || t.contains('sqft') || t.contains('m2') || t.contains('m²')) return Icons.square_foot_outlined;
     if (t.contains('age')) return Icons.access_time_outlined;
     return Icons.tune_rounded;
   }
@@ -1077,7 +1082,7 @@ class _FiltersPageState extends State<FiltersPage> {
             Icon(
               iconData,
               size: 20,
-              color: const Color(0xFF1E293B),
+              color: context.color.textDefaultColor,
             ),
             const SizedBox(width: 10),
           ],
@@ -1388,12 +1393,15 @@ class _FiltersPageState extends State<FiltersPage> {
   }
 
   Widget _buildPriceRangeSection() {
+    final currency = Constant.currencySymbol.trim().isNotEmpty
+        ? Constant.currencySymbol.trim()
+        : "TJS";
     return _buildRangeInputs(
       fieldKey: "price",
       title: "Price Range".translate(context),
       minController: _priceMinController,
       maxController: _priceMaxController,
-      unit: "AED",
+      unit: currency,
       maxLimit: 1000000,
     );
   }
@@ -1611,8 +1619,10 @@ class _FiltersPageState extends State<FiltersPage> {
         title: filterName,
         minController: _rangeMinControllers[filterName]!,
         maxController: _rangeMaxControllers[filterName]!,
-        unit: filterName.toLowerCase().contains('sqft')
-            ? 'Sqft'
+        unit: (filterName.toLowerCase().contains('sqft') ||
+                filterName.toLowerCase().contains('m2') ||
+                filterName.toLowerCase().contains('m²'))
+            ? 'm²'
             : filterName.toLowerCase().contains('km')
                 ? 'Km'
                 : '',
@@ -1903,8 +1913,10 @@ class _FiltersPageState extends State<FiltersPage> {
         title: filterName,
         minController: _rangeMinControllers[filterName]!,
         maxController: _rangeMaxControllers[filterName]!,
-        unit: filterName.toLowerCase().contains('sqft')
-            ? 'Sqft'
+        unit: (filterName.toLowerCase().contains('sqft') ||
+                filterName.toLowerCase().contains('m2') ||
+                filterName.toLowerCase().contains('m²'))
+            ? 'm²'
             : filterName.toLowerCase().contains('km')
                 ? 'Km'
                 : '',
@@ -2266,21 +2278,23 @@ class _FiltersPageState extends State<FiltersPage> {
                 },
               ),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _buildMoreFilterCard(
-                iconWidget: const Icon(
-                  Icons.rotate_right_rounded,
-                  size: 28,
+            if (_isPropertyCategory) ...[
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildMoreFilterCard(
+                  iconWidget: const Icon(
+                    Icons.rotate_right_rounded,
+                    size: 28,
+                  ),
+                  label: "Ads with\n360 Tour".translate(context),
+                  isSelected: _adsWith360Tour,
+                  onTap: () {
+                    setState(() => _adsWith360Tour = !_adsWith360Tour);
+                    _onFilterChanged();
+                  },
                 ),
-                label: "Ads with\n360 Tour".translate(context),
-                isSelected: _adsWith360Tour,
-                onTap: () {
-                  setState(() => _adsWith360Tour = !_adsWith360Tour);
-                  _onFilterChanged();
-                },
               ),
-            ),
+            ],
           ],
         ),
       ],

@@ -94,8 +94,8 @@ class NearbyLocationScreenState extends State<NearbyLocationScreen>
         longitude == null ||
         latitude == 0 ||
         longitude == 0) {
-      latitude = double.tryParse(Constant.defaultLatitude) ?? 25.2048;
-      longitude = double.tryParse(Constant.defaultLongitude) ?? 55.2708;
+      latitude = double.tryParse(Constant.defaultLatitude) ?? 38.5598;
+      longitude = double.tryParse(Constant.defaultLongitude) ?? 68.7870;
     }
 
     _cameraPosition = CameraPosition(
@@ -148,8 +148,8 @@ class NearbyLocationScreenState extends State<NearbyLocationScreen>
   }
 
   void setDefaultLocation() {
-    latitude = double.tryParse(Constant.defaultLatitude) ?? 25.2048;
-    longitude = double.tryParse(Constant.defaultLongitude) ?? 55.2708;
+    latitude = double.tryParse(Constant.defaultLatitude) ?? 38.5598;
+    longitude = double.tryParse(Constant.defaultLongitude) ?? 68.7870;
     getLocationFromLatitudeLongitude(latLng: LatLng(latitude!, longitude!));
     _cameraPosition = CameraPosition(
       target: LatLng(latitude!, longitude!),
@@ -278,7 +278,7 @@ class NearbyLocationScreenState extends State<NearbyLocationScreen>
     try {
       final results = await LocationSearchHelper.search(
         trimmedQuery,
-        defaultCountry: HiveUtils.getCountryName() ?? 'United Arab Emirates',
+        defaultCountry: HiveUtils.getCountryName() ?? 'Tajikistan',
       );
 
       if (mounted) {

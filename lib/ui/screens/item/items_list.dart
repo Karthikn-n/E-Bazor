@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:Ebozor/utils/string_extenstion.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:Ebozor/utils/helper_utils.dart';
+import 'package:Ebozor/utils/phone_number_helper.dart';
 import 'package:Ebozor/ui/screens/widgets/dialogs/save_to_favorite_bottom_sheet.dart';
 import 'package:Ebozor/data/cubits/favorite/favorite_cubit.dart';
 import 'package:Ebozor/data/cubits/favorite/manage_fav_cubit.dart';
@@ -698,11 +699,12 @@ class ItemsListState extends State<ItemsList> {
   }
 
   void _launchCall(String? phone) async {
-    if (phone == null || phone.trim().isEmpty) {
+    final sanitized = PhoneNumberHelper.sanitizeDialNumber(phone);
+    if (sanitized == null) {
       HelperUtils.showSnackBarMessage(context, "Phone number not available");
       return;
     }
-    final url = Uri.parse("tel:${phone.trim()}");
+    final url = Uri(scheme: 'tel', path: sanitized);
     if (await canLaunchUrl(url)) {
       await launchUrl(url);
     } else {
@@ -2184,8 +2186,8 @@ class ItemsListState extends State<ItemsList> {
 
   Widget _buildFloatingBottomBar() {
     final catIdInt = int.tryParse(widget.categoryId);
-    final city = HiveUtils.getCityName() ?? "Dubai";
-    final country = HiveUtils.getCountryName() ?? "United Arab Emirates";
+    final city = HiveUtils.getCityName() ?? "Dushanbe";
+    final country = HiveUtils.getCountryName() ?? "Tajikistan";
     final locationStr = "$city, $country";
 
     String suggestedTitle;
@@ -2600,6 +2602,7 @@ class ItemsListState extends State<ItemsList> {
       if (rawSalary.toLowerCase().contains('negotiable')) {
         salaryText = 'Negotiable Salary';
       } else if (rawSalary.toLowerCase().contains('aed') ||
+          rawSalary.toLowerCase().contains('tjs') ||
           rawSalary.toLowerCase().contains('per month')) {
         salaryText = rawSalary;
       } else {
@@ -2652,7 +2655,7 @@ class ItemsListState extends State<ItemsList> {
     }
     final locationText = locParts.isNotEmpty
         ? locParts.join(', ')
-        : (item.address?.trim() ?? 'Dubai');
+        : (item.address?.trim() ?? 'Dushanbe');
 
     // Date formatting
     final dateText = _formatJobDate(item.created);
@@ -3450,7 +3453,9 @@ class ItemsListState extends State<ItemsList> {
                     // verified badge rendered on item cards
                     const SizedBox(height: 4),
                     fetchItems(),
-                    const SizedBox(height: 90),
+                    SizedBox(
+                      height: 110 + MediaQuery.of(context).padding.bottom,
+                    ),
                   ],
                 ),
               ),
@@ -3768,15 +3773,41 @@ class ItemsListState extends State<ItemsList> {
 
       if (state is FetchItemFromCategoryFailure) {
         return Center(
-          child: Text(state.errorMessage),
+          child: NoDataFound(
+            mainMessage: "Could not load listings",
+            subMessage: state.errorMessage,
+            actionLabel: "Retry",
+            onTap: () {
+              final catIdInt = _activeCategoryId;
+              context
+                  .read<FetchItemFromCategoryCubit>()
+                  .fetchItemFromCategory(
+                      categoryId: catIdInt,
+                      search: searchController.text.toString(),
+                      sortBy: sortBy,
+                      filter: filter);
+            },
+          ),
         );
       }
       if (state is FetchItemFromCategorySuccess) {
         if (state.itemModel.isEmpty) {
+          final hasFilters = _activeFiltersCount > 0;
           return Center(
             child: NoDataFound(
+              mainMessage: "No matching ads",
+              subMessage: hasFilters
+                  ? "Try clearing some filters or broadening your location."
+                  : "Try a different search term or location.",
+              actionLabel: hasFilters ? "Clear Filters" : "Retry",
               onTap: () {
                 final catIdInt = _activeCategoryId;
+                if (hasFilters) {
+                  setState(() {
+                    filter = null;
+                    searchController.clear();
+                  });
+                }
                 context
                     .read<FetchItemFromCategoryCubit>()
                     .fetchItemFromCategory(

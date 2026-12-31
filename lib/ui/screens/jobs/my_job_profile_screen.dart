@@ -66,8 +66,8 @@ class _MyJobProfileScreenState extends State<MyJobProfileScreen> {
   String? _gender;
   String? _visaStatus;
 
-  String _phoneCountryCode = "971";
-  String _phoneCountryFlag = "🇦🇪";
+  String _phoneCountryCode = "992";
+  String _phoneCountryFlag = "🇹🇯";
 
   // Qualifications list (supports multiple)
   final List<Map<String, dynamic>> _qualificationsList = [];

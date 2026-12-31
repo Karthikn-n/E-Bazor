@@ -28,8 +28,8 @@ class PostingLocationData {
   factory PostingLocationData.saved() {
     final city = HiveUtils.getCityName()?.toString().trim() ?? '';
     final country = HiveUtils.getSelectedCityCountryCode()?.trim() ?? '';
-    final latitude = HiveUtils.getSelectedCityLatitude() ?? 25.2048;
-    final longitude = HiveUtils.getSelectedCityLongitude() ?? 55.2708;
+    final latitude = HiveUtils.getSelectedCityLatitude() ?? 38.5598;
+    final longitude = HiveUtils.getSelectedCityLongitude() ?? 68.7870;
     final label = city.isNotEmpty ? city : 'Location';
     return PostingLocationData(
       coordinates: LatLng(latitude, longitude),
@@ -160,9 +160,7 @@ String? validateRequiredPostingMediaUrl(
 }) {
   final input = value?.trim() ?? '';
   if (input.isEmpty) {
-    return youtubeOnly
-        ? 'YouTube URL is required'
-        : '360° tour URL is required';
+    return null;
   }
   final uri = Uri.tryParse(input);
   final validScheme = uri?.scheme == 'http' || uri?.scheme == 'https';
@@ -240,7 +238,7 @@ class PostingMediaLinksSection extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          const PostingFieldLabel('YouTube URL *'),
+          const PostingFieldLabel('YouTube URL (optional)'),
           _mediaTextField(
             context,
             controller: youtubeController,
@@ -253,7 +251,7 @@ class PostingMediaLinksSection extends StatelessWidget {
           ),
           if (tour360Controller != null) ...[
             const SizedBox(height: 16),
-            const PostingFieldLabel('360° tour URL *'),
+            const PostingFieldLabel('360° tour URL (optional)'),
             _mediaTextField(
               context,
               controller: tour360Controller!,

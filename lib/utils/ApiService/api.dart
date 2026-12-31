@@ -18,9 +18,10 @@ import 'package:Ebozor/utils/errorFilter.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ApiException implements Exception {
-  ApiException(this.errorMessage);
+  ApiException(this.errorMessage, {this.code});
 
   dynamic errorMessage;
+  final dynamic code;
 
   @override
   String toString() {
@@ -187,11 +188,12 @@ class Api {
   static String postContactUsApi = "contact-us";
   static String getUserAddressApi = "get-user-address";
   static String userAddressChangesApi = "user-address-changes";
-  @Deprecated("Use Firebase Phone Auth SMS OTP instead")
+  @Deprecated("Use Alif SMS phone-otp/send instead")
   static String sendOtpApi = "send-otp";
-  @Deprecated(
-      "Use Firebase Phone Auth SMS OTP and set-user-phonenumber instead")
+  @Deprecated("Use Alif SMS phone-otp/verify instead")
   static String verifyOtpApi = "verify-otp";
+  static String sendPhoneOtpApi = "phone-otp/send";
+  static String verifyPhoneOtpApi = "phone-otp/verify";
   static String getCategoriesApi = "get-categories";
   static String getHomeCategoriesApi = "get-home-categories";
   static String carFinanceApi = "car-finance";
@@ -363,38 +365,46 @@ class Api {
     Options? options,
     bool? useBaseUrl,
     bool useAuthToken = true,
+    bool isJson = false,
   }) async {
     try {
       final Dio dio = _dio();
       dio.interceptors.add(NetworkRequestInterseptor());
 
-      late FormData formData;
+      late final dynamic requestData;
+      late final String contentType;
 
       if (parameter is Map<String, dynamic>) {
-        Map<String, dynamic> formMap = {};
+        if (isJson) {
+          requestData = parameter;
+          contentType = Headers.jsonContentType;
+        } else {
+          Map<String, dynamic> formMap = {};
 
-        parameter.forEach((key, value) {
-          if (value is File) {
+          parameter.forEach((key, value) {
+            if (value is File) {
 // If the value is a File, convert it to MultipartFile
-            formMap[key] = MultipartFile.fromFileSync(value.path,
-                filename: value.path.split('/').last);
-          } else if (value is List<File>) {
+              formMap[key] = MultipartFile.fromFileSync(value.path,
+                  filename: value.path.split('/').last);
+            } else if (value is List<File>) {
 // If the value is a List of Files, convert each to MultipartFile
-            formMap[key] = value
-                .map((file) => MultipartFile.fromFileSync(file.path,
-                    filename: file.path.split('/').last))
-                .toList();
-          } else {
+              formMap[key] = value
+                  .map((file) => MultipartFile.fromFileSync(file.path,
+                      filename: file.path.split('/').last))
+                  .toList();
+            } else {
 // Otherwise, add the value as it is
-            formMap[key] = value;
-          }
-        });
+              formMap[key] = value;
+            }
+          });
 
 // Create a new FormData object from the map
-        formData = FormData.fromMap(
-          formMap,
-          ListFormat.multiCompatible,
-        );
+          requestData = FormData.fromMap(
+            formMap,
+            ListFormat.multiCompatible,
+          );
+          contentType = "multipart/form-data";
+        }
       } else {
         throw ArgumentError(
             'Invalid parameter type. Expected Map<String, dynamic>.');
@@ -402,9 +412,9 @@ class Api {
 
       final response = await dio.post(
         ((useBaseUrl ?? true) ? Constant.baseUrl : "") + url,
-        data: formData,
+        data: requestData,
         options: Options(
-          contentType: "multipart/form-data",
+          contentType: contentType,
           headers: headers(useAuthToken: useAuthToken),
         ),
       );
@@ -414,7 +424,10 @@ class Api {
       if (resp['error'] ?? false) {
         final details = resp['details']?.toString() ?? '';
         final msg = resp['message']?.toString() ?? 'Error occurred';
-        throw ApiException(details.isNotEmpty ? "$msg ($details)" : msg);
+        throw ApiException(
+          details.isNotEmpty ? "$msg ($details)" : msg,
+          code: resp['code'],
+        );
       }
 
       return Map.from(resp);
@@ -427,9 +440,12 @@ class Api {
         throw "server-not-available";
       }
 
-      throw ApiException(_extractDioErrorMessage(e));
+      final errCode = e.response?.data is Map
+          ? (e.response!.data as Map)['code']
+          : null;
+      throw ApiException(_extractDioErrorMessage(e), code: errCode);
     } on ApiException catch (e) {
-      throw ApiException(e.errorMessage);
+      throw ApiException(e.errorMessage, code: e.code);
     } catch (e) {
       throw ApiException(e.toString());
     }

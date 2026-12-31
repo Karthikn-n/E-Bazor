@@ -340,7 +340,7 @@ class HomeScreenState extends State<HomeScreen>
                       return const SizedBox.shrink();
                     },
                   ),
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 90),
                 ],
               ),
             ),

@@ -13,6 +13,8 @@ class UserModel {
   bool? isProfileCompleted;
   String? type;
   String? mobile;
+  String? countryCode;
+  int? mobileVerify;
   String? name;
   String? lastName;
   int? isPersonalDetailShow;
@@ -34,6 +36,8 @@ class UserModel {
       this.isProfileCompleted,
       this.type,
       this.mobile,
+      this.countryCode,
+      this.mobileVerify,
       this.name,
       this.lastName,
       this.notification,
@@ -55,6 +59,18 @@ class UserModel {
     isProfileCompleted = json['isProfileCompleted'];
     type = json['type'];
     mobile = json['mobile'];
+    countryCode = json['country_code']?.toString();
+    final rawMobileVerify = json['mobile_verify'];
+    if (rawMobileVerify is int) {
+      mobileVerify = rawMobileVerify;
+    } else if (rawMobileVerify is bool) {
+      mobileVerify = rawMobileVerify ? 1 : 0;
+    } else if (rawMobileVerify != null) {
+      final s = rawMobileVerify.toString().toLowerCase();
+      mobileVerify = (s == '1' || s == 'true') ? 1 : 0;
+    } else {
+      mobileVerify = null;
+    }
     name = json['name'];
     lastName = json['last_name'];
     //notification = json['notification'];
@@ -98,6 +114,8 @@ class UserModel {
     data['isProfileCompleted'] = isProfileCompleted;
     data['type'] = type;
     data['mobile'] = mobile;
+    data['country_code'] = countryCode;
+    data['mobile_verify'] = mobileVerify;
     data['name'] = name;
     data['last_name'] = lastName;
     data['notification'] = notification;

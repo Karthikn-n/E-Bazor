@@ -5,6 +5,7 @@ import 'package:Ebozor/data/repositories/motors_service_repository.dart';
 import 'package:Ebozor/ui/screens/widgets/animated_routes/blur_page_route.dart';
 import 'package:Ebozor/ui/theme/theme.dart';
 import 'package:Ebozor/utils/LocalStoreage/hive_utils.dart';
+import 'package:Ebozor/utils/constant.dart';
 import 'package:Ebozor/utils/extensions/extensions.dart';
 import 'package:Ebozor/utils/ui_utils.dart';
 import 'package:shimmer/shimmer.dart';
@@ -718,7 +719,7 @@ class _CarAppointmentsScreenState extends State<CarAppointmentsScreen>
                 else
                   const SizedBox.shrink(),
                 Text(
-                  "AED ${item.amount!.toStringAsFixed(0)}",
+                  "${Constant.currencySymbol.trim().isNotEmpty ? Constant.currencySymbol.trim() : 'TJS'} ${item.amount!.toStringAsFixed(0)}",
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,

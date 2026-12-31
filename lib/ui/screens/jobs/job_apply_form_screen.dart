@@ -59,8 +59,8 @@ class _JobApplyFormScreenState extends State<JobApplyFormScreen> {
   final TextEditingController _companyController = TextEditingController();
   final TextEditingController _positionController = TextEditingController();
 
-  String _phoneCountryCode = "971";
-  String _phoneCountryFlag = "🇦🇪";
+  String _phoneCountryCode = "992";
+  String _phoneCountryFlag = "🇹🇯";
 
   String _nationality = "Emirati";
   String _gender = "Male";
@@ -859,7 +859,7 @@ class _JobApplyFormScreenState extends State<JobApplyFormScreen> {
         'nationality': _nationality,
         'currentlt_locate': _locationController.text.trim().isNotEmpty
             ? _locationController.text.trim()
-            : "United Arab Emirates",
+            : "Tajikistan",
         'gender': _gender,
         'visa_status': _visaStatus,
         'education_level': _educationLevel,
@@ -1522,7 +1522,7 @@ class _JobApplyFormScreenState extends State<JobApplyFormScreen> {
                     _buildFieldLabel("Current Location (Country)"),
                     TextFormField(
                       controller: _locationController,
-                      decoration: _inputDecoration("e.g. United Arab Emirates"),
+                      decoration: _inputDecoration("e.g. Tajikistan"),
                     ),
                   ],
                 ),

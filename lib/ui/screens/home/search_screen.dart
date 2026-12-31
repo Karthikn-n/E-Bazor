@@ -853,8 +853,21 @@ class SearchScreenState extends State<SearchScreen>
 
   Widget _buildListView(List<ItemModel> items, SearchItemState state) {
     if (items.isEmpty) {
+      final hasFilters = filter != null;
       return Center(
-        child: NoDataFound(onTap: _executeSearch),
+        child: NoDataFound(
+          mainMessage: "No matching ads",
+          subMessage: "Try adjusting your search or clearing filters.",
+          actionLabel: hasFilters ? "Clear Filters" : "Retry",
+          onTap: () {
+            if (hasFilters) {
+              setState(() {
+                filter = null;
+              });
+            }
+            _executeSearch();
+          },
+        ),
       );
     }
 

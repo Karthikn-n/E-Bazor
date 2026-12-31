@@ -40,7 +40,7 @@ class _JobHomeScreenState extends State<JobHomeScreen> {
   List<JobTypeCount> _jobTypes = [];
 
   bool _isLoading = true;
-  String _userCity = "Dubai";
+  String _userCity = "Dushanbe";
 
   @override
   void initState() {
@@ -425,7 +425,7 @@ class _JobHomeScreenState extends State<JobHomeScreen> {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      "AED ${job.monthlySalary} per month",
+                      "${Constant.currencySymbol.trim().isNotEmpty ? Constant.currencySymbol.trim() : 'TJS'} ${job.monthlySalary} per month",
                       style: TextStyle(
                         fontSize: 13,
                         color: context.color.textDefaultColor,

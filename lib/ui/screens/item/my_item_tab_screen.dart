@@ -297,14 +297,19 @@ class _MyItemTabState extends CloudState<MyItemTab> {
                               if (cf.value != null && cf.value!.isNotEmpty) {
                                 final val = cf.value!.first.toString().trim();
                                 if (val.isNotEmpty && val.toLowerCase() != 'null') {
+                                  final currency =
+                                      Constant.currencySymbol.trim().isNotEmpty
+                                          ? Constant.currencySymbol.trim()
+                                          : 'TJS';
                                   if (val.toLowerCase() == 'negotiable') {
                                     salaryText = 'Negotiable';
                                   } else if (val.toLowerCase().contains('aed') ||
+                                      val.toLowerCase().contains('tjs') ||
                                       val.toLowerCase().contains('month') ||
                                       val.toLowerCase().contains('less than')) {
                                     salaryText = val;
                                   } else {
-                                    salaryText = 'AED $val / month';
+                                    salaryText = '$currency $val / month';
                                   }
                                   break;
                                 }
@@ -313,8 +318,12 @@ class _MyItemTabState extends CloudState<MyItemTab> {
                           }
                         }
                         if (salaryText.isEmpty) {
+                          final currency =
+                              Constant.currencySymbol.trim().isNotEmpty
+                                  ? Constant.currencySymbol.trim()
+                                  : 'TJS';
                           if (item.price != null && item.price! > 0) {
-                            salaryText = "AED ${item.price} / month";
+                            salaryText = "$currency ${item.price} / month";
                           } else {
                             salaryText = "Negotiable";
                           }

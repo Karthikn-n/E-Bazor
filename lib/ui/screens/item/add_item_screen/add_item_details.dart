@@ -146,7 +146,7 @@ class _AddItemDetailsState extends CloudState<AddItemDetails> {
       final savedCode = HiveUtils.getCountryCode();
       final countryCode = savedCode != null && savedCode.isNotEmpty
           ? (savedCode.startsWith('+') ? savedCode : '+$savedCode')
-          : '+971';
+          : '+992';
       final user = HiveUtils.getUserDetails();
       final userMobile = user.mobile?.trim() ?? '';
       if (userMobile.isNotEmpty) {

@@ -16,6 +16,7 @@ import 'package:Ebozor/ui/theme/theme.dart';
 import 'package:Ebozor/utils/LocalStoreage/hive_keys.dart';
 import 'package:Ebozor/utils/LocalStoreage/hive_utils.dart';
 import 'package:Ebozor/utils/ApiService/api.dart';
+import 'package:Ebozor/utils/constant.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:Ebozor/utils/cloudState/cloud_state.dart';
 import 'package:Ebozor/utils/extensions/extensions.dart';
@@ -499,17 +500,25 @@ class _MyAdvertisementScreenState extends CloudState<MyAdvertisementScreen> {
               final val = cf.value!.first.toString().trim();
               if (val.isNotEmpty && val.toLowerCase() != 'null') {
                 if (val.toLowerCase() == 'negotiable') return 'Negotiable';
+                final salaryCurrency =
+                    Constant.currencySymbol.trim().isNotEmpty
+                        ? Constant.currencySymbol.trim()
+                        : 'TJS';
                 if (val.toLowerCase().contains('aed') ||
+                    val.toLowerCase().contains('tjs') ||
                     val.toLowerCase().contains('month') ||
                     val.toLowerCase().contains('less than')) {
                   return val;
                 }
-                return 'AED $val / month';
+                return '$salaryCurrency $val / month';
               }
             }
           }
         }
       }
+      final currency = Constant.currencySymbol.trim().isNotEmpty
+          ? Constant.currencySymbol.trim()
+          : 'TJS';
       if (item.price == null || item.price == 0) {
         return 'Negotiable';
       }
@@ -517,20 +526,23 @@ class _MyAdvertisementScreenState extends CloudState<MyAdvertisementScreen> {
       if (dPrice != null) {
         final formatted = dPrice.toInt().toString().replaceAllMapped(
             RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
-        return 'AED $formatted / month';
+        return '$currency $formatted / month';
       }
-      return 'AED ${item.price} / month';
+      return '$currency ${item.price} / month';
     }
 
-    if (rawPrice == null) return "AED 0";
+    final currency = Constant.currencySymbol.trim().isNotEmpty
+        ? Constant.currencySymbol.trim()
+        : 'TJS';
+    if (rawPrice == null) return "$currency 0";
     final dPrice = double.tryParse(rawPrice.toString());
-    if (dPrice == null) return "AED $rawPrice";
+    if (dPrice == null) return "$currency $rawPrice";
     if (dPrice == dPrice.roundToDouble()) {
       final formatted = dPrice.toInt().toString().replaceAllMapped(
           RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
-      return "AED $formatted";
+      return "$currency $formatted";
     }
-    return "AED ${dPrice.toStringAsFixed(2)}";
+    return "$currency ${dPrice.toStringAsFixed(2)}";
   }
 
   @override

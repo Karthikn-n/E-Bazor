@@ -84,7 +84,7 @@ class _MotorPostingFormScreenState extends State<MotorPostingFormScreen> {
     final savedCode = HiveUtils.getCountryCode();
     final countryCode = savedCode != null && savedCode.isNotEmpty
         ? (savedCode.startsWith('+') ? savedCode : '+$savedCode')
-        : '+971';
+        : '+992';
     final user = HiveUtils.getUserDetails();
     final userMobile = user.mobile?.trim() ?? '';
 
@@ -264,7 +264,7 @@ class _MotorPostingFormScreenState extends State<MotorPostingFormScreen> {
 
     final savedCode = HiveUtils.getCountryCode();
     final countryCodeDigits =
-        (savedCode ?? '971').replaceAll(RegExp(r'[^0-9]'), '');
+        (savedCode ?? '992').replaceAll(RegExp(r'[^0-9]'), '');
     final contactDigits =
         _phoneController.text.replaceAll(RegExp(r'[^0-9]'), '');
 

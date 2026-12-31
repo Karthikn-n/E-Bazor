@@ -111,7 +111,10 @@ class _MotorsInspectionCheckoutScreenState
     AppSettings.stripeStatus =
         int.tryParse(stripe['status']?.toString() ?? '') ??
             AppSettings.stripeStatus;
-    AppSettings.stripeCurrency = stripe['currency_code']?.toString() ?? 'AED';
+    AppSettings.stripeCurrency = stripe['currency_code']?.toString() ??
+        (Constant.currencySymbol.trim().isNotEmpty
+            ? Constant.currencySymbol.trim()
+            : 'TJS');
   }
 
   Future<bool> _payWithStripe(InspectionPackageModel package) async {
@@ -124,7 +127,11 @@ class _MotorsInspectionCheckoutScreenState
 
     await StripeService.initStripe(
       AppSettings.stripePublishableKey,
-      AppSettings.stripeCurrency.isEmpty ? 'AED' : AppSettings.stripeCurrency,
+      AppSettings.stripeCurrency.isEmpty
+          ? (Constant.currencySymbol.trim().isNotEmpty
+              ? Constant.currencySymbol.trim()
+              : 'TJS')
+          : AppSettings.stripeCurrency,
     );
     final requestParams = <String, dynamic>{
       'payment_method': 'Stripe',
@@ -157,7 +164,9 @@ class _MotorsInspectionCheckoutScreenState
       merchantDisplayName: Constant.appName,
       amount: _total.toStringAsFixed(2),
       currency: AppSettings.stripeCurrency.isEmpty
-          ? 'AED'
+          ? (Constant.currencySymbol.trim().isNotEmpty
+              ? Constant.currencySymbol.trim()
+              : 'TJS')
           : AppSettings.stripeCurrency,
       clientSecret: clientSecret,
       paymentIntentId: paymentIntent['id']?.toString() ?? '',
@@ -340,7 +349,7 @@ class _MotorsInspectionCheckoutScreenState
                 _paymentTile(
                   method: 'Tabby',
                   title:
-                      '4 payments of AED ${(_total / 4).toStringAsFixed(2)} each',
+                      '4 payments of ${Constant.currencySymbol.trim().isNotEmpty ? Constant.currencySymbol.trim() : 'TJS'} ${(_total / 4).toStringAsFixed(2)} each',
                   trailing: SizedBox(
                     width: 54,
                     height: 22,
@@ -490,9 +499,10 @@ class _MotorsInspectionCheckoutScreenState
                         text: TextSpan(
                           style: TextStyle(color: foreground),
                           children: [
-                            const TextSpan(
-                              text: 'AED ',
-                              style: TextStyle(
+                            TextSpan(
+                              text:
+                                  '${Constant.currencySymbol.trim().isNotEmpty ? Constant.currencySymbol.trim() : 'TJS'} ',
+                              style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -531,7 +541,7 @@ class _MotorsInspectionCheckoutScreenState
                   children: [
                     Expanded(
                       child: Text(
-                        'Pay in 4 payments of AED ${(package.price * 1.05 / 4).toStringAsFixed(2)} with',
+                        'Pay in 4 payments of ${Constant.currencySymbol.trim().isNotEmpty ? Constant.currencySymbol.trim() : 'TJS'} ${(package.price * 1.05 / 4).toStringAsFixed(2)} with',
                         style: TextStyle(
                           color: muted,
                           fontStyle: FontStyle.italic,
@@ -809,7 +819,8 @@ class _MotorsInspectionCheckoutScreenState
                               color: Colors.white,
                             ),
                           )
-                        : Text('Pay - AED ${_total.toStringAsFixed(2)}'),
+                        : Text(
+                            'Pay - ${Constant.currencySymbol.trim().isNotEmpty ? Constant.currencySymbol.trim() : 'TJS'} ${_total.toStringAsFixed(2)}'),
                   ),
                 ),
               ],
@@ -832,7 +843,7 @@ class _MotorsInspectionCheckoutScreenState
           ),
         ),
         Text(
-          'AED ${amount.toStringAsFixed(2)}',
+          '${Constant.currencySymbol.trim().isNotEmpty ? Constant.currencySymbol.trim() : 'TJS'} ${amount.toStringAsFixed(2)}',
           style: TextStyle(
             fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
           ),
