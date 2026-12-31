@@ -1,6 +1,4 @@
 import 'package:Ebozor/app/routes.dart';
-import 'package:Ebozor/data/cubits/home/fetch_home_all_items_cubit.dart';
-import 'package:Ebozor/data/cubits/home/fetch_home_screen_cubit.dart';
 import 'package:Ebozor/data/cubits/system/location_change_cubit.dart';
 import 'package:Ebozor/ui/theme/theme.dart';
 import 'package:Ebozor/utils/LocalStoreage/hive_utils.dart';
@@ -29,24 +27,8 @@ class LocationWidget extends StatelessWidget {
               Routes.selectLocationScreen,
               arguments: const {"from": "home"},
             );
-            if (context.mounted) {
-              final activeCity = HiveUtils.getCityName()?.toString();
-              context.read<FetchHomeScreenCubit>().fetch(
-                    city: activeCity,
-                    areaId: HiveUtils.getAreaId(),
-                    country: HiveUtils.getCountryName(),
-                    state: HiveUtils.getStateName(),
-                  );
-              context.read<FetchHomeAllItemsCubit>().fetch(
-                    city: activeCity,
-                    areaId: HiveUtils.getAreaId(),
-                    radius: HiveUtils.getNearbyRadius(),
-                    longitude: HiveUtils.getLongitude(),
-                    latitude: HiveUtils.getLatitude(),
-                    country: HiveUtils.getCountryName(),
-                    state: HiveUtils.getStateName(),
-                  );
-            }
+            // HomeScreen refreshes automatically via its debounced
+            // LocationChangeCubit / Hive location listeners.
           },
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),

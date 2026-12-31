@@ -217,7 +217,15 @@ class _SaveSearchBottomSheetState extends State<SaveSearchBottomSheet> {
         final isLoading = (state is SaveSearchProgress) || _isActionInProgress;
 
         return Container(
-          padding: EdgeInsets.fromLTRB(20, 16, 20, 24 + bottomInset),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            16,
+            20,
+            24 +
+                (bottomInset > 0
+                    ? bottomInset
+                    : MediaQuery.of(context).viewPadding.bottom),
+          ),
           decoration: BoxDecoration(
             color: context.color.secondaryColor,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
@@ -329,7 +337,7 @@ class _SaveSearchBottomSheetState extends State<SaveSearchBottomSheet> {
                       fontWeight: FontWeight.w500,
                     ),
                     decoration: InputDecoration(
-                      hintText: "e.g. 2 BHK Apartments in Dubai",
+                      hintText: "e.g. 2-room Apartment in Dushanbe",
                       hintStyle: TextStyle(
                         fontSize: 13.5,
                         color: context.color.textLightColor,

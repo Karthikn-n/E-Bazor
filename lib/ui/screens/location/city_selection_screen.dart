@@ -158,10 +158,33 @@ class _CitySelectionScreenState extends State<CitySelectionScreen> {
     );
     if (!mounted) return;
 
-    // Refresh home with city as the only location constraint. This produces
-    // `get-item?city=<selected city>` without stale nearby/map parameters.
-    context.read<FetchHomeAllItemsCubit>().fetch(city: selectedCity);
-    context.read<FetchHomeScreenCubit>().fetch(city: selectedCity);
+    if (_isAuthFlow) {
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        Routes.main,
+        (route) => false,
+        arguments: const {'from': 'login'},
+      );
+    } else {
+      context.read<FetchHomeAllItemsCubit>().fetch(city: selectedCity);
+      context.read<FetchHomeScreenCubit>().fetch(city: selectedCity);
+      Navigator.pop(context, location);
+    }
+  }
+
+  static const String _defaultCity = 'Dushanbe';
+  static const double _defaultLatitude = 38.5598;
+  static const double _defaultLongitude = 68.7870;
+  static const String _defaultCountryCode = 'TJ';
+
+  Future<void> _skipWithDefaultCity() async {
+    await context.read<LocationChangeCubit>().selectCity(
+          _defaultCity,
+          latitude: _defaultLatitude,
+          longitude: _defaultLongitude,
+          countryCode: _defaultCountryCode,
+        );
+    if (!mounted) return;
 
     if (_isAuthFlow) {
       Navigator.pushNamedAndRemoveUntil(
@@ -171,7 +194,18 @@ class _CitySelectionScreenState extends State<CitySelectionScreen> {
         arguments: const {'from': 'login'},
       );
     } else {
-      Navigator.pop(context, location);
+      context.read<FetchHomeAllItemsCubit>().fetch(city: _defaultCity);
+      context.read<FetchHomeScreenCubit>().fetch(city: _defaultCity);
+      Navigator.pop(context, <String, dynamic>{
+        'area_id': null,
+        'area': null,
+        'city': _defaultCity,
+        'state': '',
+        'country': 'Tajikistan',
+        'country_code': _defaultCountryCode,
+        'latitude': _defaultLatitude,
+        'longitude': _defaultLongitude,
+      });
     }
   }
 
@@ -218,7 +252,7 @@ class _CitySelectionScreenState extends State<CitySelectionScreen> {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         automaticallyImplyLeading: _isFilterFlow,
-        leading: _isFilterFlow
+        leading: _isFilterFlow || _isAuthFlow
             ? null
             : IconButton(
                 tooltip: 'Close'.translate(context),
@@ -263,15 +297,29 @@ class _CitySelectionScreenState extends State<CitySelectionScreen> {
                   ),
                 ),
               ]
-            : _isAdPosting
+            : _isAuthFlow
                 ? [
-                    IconButton(
-                      tooltip: 'Pick on Map'.translate(context),
-                      onPressed: _openPostingMap,
-                      icon: const Icon(Icons.map_rounded),
+                    TextButton(
+                      onPressed: _skipWithDefaultCity,
+                      child: Text(
+                        'Skip'.translate(context),
+                        style: TextStyle(
+                          color: context.color.territoryColor,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ]
-                : null,
+                : _isAdPosting
+                    ? [
+                        IconButton(
+                          tooltip: 'Pick on Map'.translate(context),
+                          onPressed: _openPostingMap,
+                          icon: const Icon(Icons.map_rounded),
+                        ),
+                      ]
+                    : null,
       ),
       body: BlocBuilder<FetchCitiesCubit, FetchCitiesState>(
         builder: (context, state) {
@@ -307,6 +355,17 @@ class _CitySelectionScreenState extends State<CitySelectionScreen> {
                         context.read<FetchCitiesCubit>().fetchCities(),
                     child: Text('retry'.translate(context)),
                   ),
+                  if (_isAuthFlow) ...[
+                    const SizedBox(height: 10),
+                    ElevatedButton(
+                      onPressed: _skipWithDefaultCity,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: context.color.territoryColor,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: const Text('Continue with Dushanbe'),
+                    ),
+                  ],
                 ],
               ),
             );
@@ -338,6 +397,24 @@ class _CitySelectionScreenState extends State<CitySelectionScreen> {
                                 fontSize: 15,
                               ),
                             ),
+                            if (_isAuthFlow || !_isFilterFlow) ...[
+                              const SizedBox(height: 18),
+                              ElevatedButton(
+                                onPressed: _skipWithDefaultCity,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: context.color.territoryColor,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 24,
+                                    vertical: 12,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                child: const Text('Continue with Dushanbe'),
+                              ),
+                            ],
                           ],
                         ),
                       ),

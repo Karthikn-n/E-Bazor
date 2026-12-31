@@ -445,7 +445,7 @@ class _JobHomeScreenState extends State<JobHomeScreen> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    job.city.isNotEmpty ? job.city : "Dubai",
+                    job.city.isNotEmpty ? job.city : "Dushanbe",
                     style: TextStyle(
                       fontSize: 13,
                       color: context.color.textDefaultColor,

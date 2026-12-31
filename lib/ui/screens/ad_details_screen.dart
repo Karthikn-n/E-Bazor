@@ -3782,7 +3782,10 @@ class AdDetailsScreenState extends CloudState<AdDetailsScreen> {
             left: 20,
             right: 20,
             top: 20,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+            bottom: (MediaQuery.of(ctx).viewInsets.bottom > 0
+                    ? MediaQuery.of(ctx).viewInsets.bottom
+                    : MediaQuery.of(ctx).viewPadding.bottom) +
+                20,
           ),
           decoration: BoxDecoration(
             color: Theme.of(context).scaffoldBackgroundColor,

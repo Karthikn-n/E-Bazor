@@ -1302,7 +1302,10 @@ class _MyJobProfileScreenState extends State<MyJobProfileScreen> {
                 left: 20,
                 right: 20,
                 top: 20,
-                bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+                bottom: (MediaQuery.of(ctx).viewInsets.bottom > 0
+                    ? MediaQuery.of(ctx).viewInsets.bottom
+                    : MediaQuery.of(ctx).viewPadding.bottom) +
+                20,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -1471,7 +1474,10 @@ class _MyJobProfileScreenState extends State<MyJobProfileScreen> {
                 left: 20,
                 right: 20,
                 top: 20,
-                bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+                bottom: (MediaQuery.of(ctx).viewInsets.bottom > 0
+                    ? MediaQuery.of(ctx).viewInsets.bottom
+                    : MediaQuery.of(ctx).viewPadding.bottom) +
+                20,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -1654,7 +1660,10 @@ class _MyJobProfileScreenState extends State<MyJobProfileScreen> {
                 left: 20,
                 right: 20,
                 top: 20,
-                bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+                bottom: (MediaQuery.of(ctx).viewInsets.bottom > 0
+                    ? MediaQuery.of(ctx).viewInsets.bottom
+                    : MediaQuery.of(ctx).viewPadding.bottom) +
+                20,
               ),
               child: SingleChildScrollView(
                 child: Form(
@@ -1753,7 +1762,7 @@ class _MyJobProfileScreenState extends State<MyJobProfileScreen> {
                       _buildFieldLabel("Current Location / City"),
                       TextFormField(
                         controller: tempLocCtrl,
-                        decoration: _inputDecoration("e.g. Dubai, Abu Dhabi"),
+                        decoration: _inputDecoration("e.g. Dushanbe, Khujand"),
                       ),
                       const SizedBox(height: 12),
                       _buildFieldLabel("Languages"),
@@ -1923,7 +1932,10 @@ class _MyJobProfileScreenState extends State<MyJobProfileScreen> {
                 left: 20,
                 right: 20,
                 top: 20,
-                bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+                bottom: (MediaQuery.of(ctx).viewInsets.bottom > 0
+                    ? MediaQuery.of(ctx).viewInsets.bottom
+                    : MediaQuery.of(ctx).viewPadding.bottom) +
+                20,
               ),
               child: SingleChildScrollView(
                 child: Column(
@@ -1978,7 +1990,7 @@ class _MyJobProfileScreenState extends State<MyJobProfileScreen> {
                     _buildFieldLabel("University / Institute Name"),
                     TextFormField(
                       controller: tempUniCtrl,
-                      decoration: _inputDecoration("e.g. University of Dubai"),
+                      decoration: _inputDecoration("e.g. Tajik National University"),
                     ),
                     const SizedBox(height: 12),
                     _buildFieldLabel("Country"),
@@ -2255,7 +2267,10 @@ class _MyJobProfileScreenState extends State<MyJobProfileScreen> {
                 left: 20,
                 right: 20,
                 top: 20,
-                bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+                bottom: (MediaQuery.of(ctx).viewInsets.bottom > 0
+                    ? MediaQuery.of(ctx).viewInsets.bottom
+                    : MediaQuery.of(ctx).viewPadding.bottom) +
+                20,
               ),
               child: SingleChildScrollView(
                 child: Column(
@@ -2768,7 +2783,10 @@ class _MyJobProfileScreenState extends State<MyJobProfileScreen> {
                 left: 20,
                 right: 20,
                 top: 20,
-                bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+                bottom: (MediaQuery.of(ctx).viewInsets.bottom > 0
+                    ? MediaQuery.of(ctx).viewInsets.bottom
+                    : MediaQuery.of(ctx).viewPadding.bottom) +
+                20,
               ),
               child: SingleChildScrollView(
                 child: Column(
@@ -3146,7 +3164,10 @@ class _MyJobProfileScreenState extends State<MyJobProfileScreen> {
                   20,
                   18,
                   20,
-                  MediaQuery.of(sheetContext).viewInsets.bottom + 20,
+                  (MediaQuery.of(sheetContext).viewInsets.bottom > 0
+                          ? MediaQuery.of(sheetContext).viewInsets.bottom
+                          : MediaQuery.of(sheetContext).viewPadding.bottom) +
+                      20,
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -3842,7 +3863,10 @@ class _MyJobProfileScreenState extends State<MyJobProfileScreen> {
             left: 20,
             right: 20,
             top: 20,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+            bottom: (MediaQuery.of(ctx).viewInsets.bottom > 0
+                    ? MediaQuery.of(ctx).viewInsets.bottom
+                    : MediaQuery.of(ctx).viewPadding.bottom) +
+                20,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -3958,7 +3982,10 @@ class _MyJobProfileScreenState extends State<MyJobProfileScreen> {
             left: 20,
             right: 20,
             top: 20,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+            bottom: (MediaQuery.of(ctx).viewInsets.bottom > 0
+                    ? MediaQuery.of(ctx).viewInsets.bottom
+                    : MediaQuery.of(ctx).viewPadding.bottom) +
+                20,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -4073,7 +4100,10 @@ class _MyJobProfileScreenState extends State<MyJobProfileScreen> {
             left: 20,
             right: 20,
             top: 20,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+            bottom: (MediaQuery.of(ctx).viewInsets.bottom > 0
+                    ? MediaQuery.of(ctx).viewInsets.bottom
+                    : MediaQuery.of(ctx).viewPadding.bottom) +
+                20,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

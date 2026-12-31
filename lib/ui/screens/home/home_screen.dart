@@ -79,9 +79,34 @@ class HomeScreenState extends State<HomeScreen>
   final GlobalKey<RefreshIndicatorState> _refreshIndicatorKey =
       GlobalKey<RefreshIndicatorState>();
 
-  Future<void> _refreshData() async {
-    // context.read<SliderCubit>().fetchSlider(context);
-    // context.read<FetchCategoryCubit>().fetchCategories();
+  Timer? _refreshDebounce;
+  String? _lastLocationSignature;
+
+  String _currentLocationSignature() => [
+        HiveUtils.getCityName()?.toString() ?? '',
+        HiveUtils.getAreaId()?.toString() ?? '',
+        HiveUtils.getNearbyRadius()?.toString() ?? '',
+        HiveUtils.getLongitude()?.toString() ?? '',
+        HiveUtils.getLatitude()?.toString() ?? '',
+        HiveUtils.getCountryName()?.toString() ?? '',
+        HiveUtils.getStateName()?.toString() ?? '',
+      ].join('|');
+
+  void _scheduleLocationRefresh() {
+    _refreshDebounce?.cancel();
+    _refreshDebounce = Timer(const Duration(milliseconds: 250), () {
+      if (!mounted) return;
+      _refreshData();
+    });
+  }
+
+  Future<void> _refreshData({bool force = false}) async {
+    final signature = _currentLocationSignature();
+    if (!force && _lastLocationSignature == signature) {
+      return;
+    }
+    _lastLocationSignature = signature;
+
     context.read<FetchHomeScreenCubit>().fetch(
         city: HiveUtils.getCityName(),
         areaId: HiveUtils.getAreaId(),
@@ -163,7 +188,7 @@ class HomeScreenState extends State<HomeScreen>
           event.key == HiveKeys.nearbyRadius ||
           event.key == HiveKeys.latitudeKey ||
           event.key == HiveKeys.longitudeKey) {
-        _refreshData();
+        _scheduleLocationRefresh();
       }
     });
 
@@ -174,6 +199,7 @@ class HomeScreenState extends State<HomeScreen>
 
   @override
   void dispose() {
+    _refreshDebounce?.cancel();
     _userBoxSubscription?.cancel();
     _scrollController.dispose();
     super.dispose();
@@ -290,7 +316,7 @@ class HomeScreenState extends State<HomeScreen>
 
     return BlocListener<LocationChangeCubit, LocationChangeState>(
       listener: (context, locationState) {
-        _refreshData();
+        _scheduleLocationRefresh();
       },
       child: Scaffold(
         backgroundColor: context.color.primaryColor,
@@ -298,7 +324,7 @@ class HomeScreenState extends State<HomeScreen>
           child: RefreshIndicator(
             key: _refreshIndicatorKey,
             color: context.color.territoryColor,
-            onRefresh: _refreshData,
+            onRefresh: () => _refreshData(force: true),
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               controller: _scrollController,
